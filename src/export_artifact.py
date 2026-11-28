@@ -61,6 +61,7 @@ def post_rows(posts: list, cfg: dict) -> list[dict]:
             v = m.get(x)
             return float(v) if isinstance(v, (int, float)) else None
         reach, likes, saved, shares, com = (_val(x) for x in ("reach", "likes", "saved", "shares", "comments"))
+        follows, visits, views = (_val(x) for x in ("follows", "profile_visits", "views"))
         posted = dt.datetime.fromisoformat(p["posted_at"]) if p.get("posted_at") else None
         age_h = (now - posted).total_seconds() / 3600 if posted else None
         a = p.get("analysis") or {}
@@ -80,6 +81,11 @@ def post_rows(posts: list, cfg: dict) -> list[dict]:
             "score": round(((likes or 0) + 2 * (saved or 0) + 2 * (shares or 0) + 3 * (com or 0)) / reach * 100, 2)
             if reach else None,
             "ig_missing": bool(p.get("ig_missing")),
+            "follows": follows, "profile_visits": visits, "views": views,
+            "format": str(v.get("format") or "carousel"),
+            "delay_min": p.get("delay_min"),
+            "scheduled_for": dt.datetime.fromisoformat(p["scheduled_for"]).strftime("%Y-%m-%d %H:%M")
+            if p.get("scheduled_for") else "",
             "title_style": str(v.get("title_style", "")),
             "pen": str(v.get("pen", "")),
             "caption_length": str(v.get("caption_length", "")),
@@ -120,6 +126,31 @@ def insight_rows(strategy: dict) -> list[dict]:
     return rows
 
 
+def experiment_rows(strategy: dict, cfg: dict) -> list[dict]:
+    """軸×パターンごとの推定（100リーチあたりの反応、90%区間、一番良い確率）と状態。"""
+    rows = []
+    order = cfg["experiment"].get("order") or list(cfg["experiment"]["dimensions"])
+    exps = strategy.get("experiments") or {}
+    for i, dim in enumerate(order):
+        e = exps.get(dim) or {"status": "waiting", "why": "まだ評価していません", "arms": {}}
+        for arm in map(str, cfg["experiment"]["dimensions"][dim]):
+            a = (e.get("arms") or {}).get(arm) or {}
+            rows.append({"key": f"{dim}:{arm}", "dim": dim, "order": i, "arm": arm, "status": e.get("status"),
+                         "winner": str(e.get("winner") or ""), "why": e.get("why", ""),
+                         "n": a.get("n", 0), "rate": a.get("rate"), "lo": a.get("lo"), "hi": a.get("hi"),
+                         "p_best": a.get("p_best")})
+    return rows
+
+
+def health_rows() -> list[dict]:
+    b = load_json(ROOT / "data" / "board.json", {})
+    rows = [{"kind": "alert", "text": a} for a in b.get("alerts") or []]
+    rows.append({"kind": "checked", "text": (b.get("updated") or "")[:16].replace("T", " ")})
+    if b.get("issue"):
+        rows.append({"kind": "board", "text": f"https://github.com/{REPO}/issues/{b['issue']}"})
+    return rows
+
+
 def main():
     cfg = load_config()
     subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", "media"], cwd=ROOT, check=False)
@@ -128,6 +159,8 @@ def main():
         "posts.json": post_rows(load_json(POSTS_FILE, []), cfg),
         "followers.json": follower_rows(load_json(ACCOUNT_FILE, [])),
         "insights.json": insight_rows(load_json(STRATEGY_FILE, {})),
+        "experiments.json": experiment_rows(load_json(STRATEGY_FILE, {}), cfg),
+        "health.json": health_rows(),
     }
     for name, rows in files.items():
         (OUT / name).write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")

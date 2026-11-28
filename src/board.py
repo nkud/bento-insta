@@ -152,6 +152,7 @@ def main():
         gh.comment(n, "🔔 気になることがあります\n\n" + "\n".join(f"- {a}" for a in new))
     state["alerted"] = sorted(set(keys) | (seen & set(keys)))   # 解消したものは忘れる（再発したらまた知らせる）
     state["updated"] = now_jst().isoformat()
+    state["alerts"] = al                 # ダッシュボードの「運用の状態」用
     save_json(BOARD_FILE, state)
     print(f"運用ボード #{n} を更新（異常 {len(al)} 件、新規 {len(new)} 件）")
 
