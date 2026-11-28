@@ -185,7 +185,48 @@ def pending_text(number: int) -> str:
     return unicodedata.normalize("NFKC", "\n\n".join(texts)).strip()
 
 
+QUICK = {"post": "post_now", "slot": "schedule", "skip": "skip"}
+WD_JA = "月火水木金土日"
+
+
+def next_slot(posts: list, cfg: dict) -> dt.datetime:
+    """予約も投稿もない次の平日の、いつもの時刻（config の posting.default_time）。"""
+    hh, mm = map(int, str(cfg["posting"].get("default_time", "12:00")).split(":"))
+    taken = set()
+    for p in posts:
+        for k in ("scheduled_at", "posted_at"):
+            if p.get(k):
+                taken.add(dt.datetime.fromisoformat(p[k]).astimezone(JST).date())
+    now = now_jst()
+    for i in range(0, 30):
+        d = (now + dt.timedelta(days=i)).date()
+        t = dt.datetime(d.year, d.month, d.day, hh, mm, tzinfo=JST)
+        if d.weekday() < 5 and d not in taken and t > now + dt.timedelta(minutes=30):
+            return t
+    return now + dt.timedelta(days=1)
+
+
+def handle_checkbox(number: int) -> None:
+    """本文のチェック欄（ワンタップ操作）にチェックが入っていたら実行する。"""
+    body = gh.get_issue(number).get("body", "")
+    hit = next((k for k in QUICK if re.search(rf"- \[[xX]\] .*<!-- quick:{k} -->", body)), None)
+    if not hit:
+        print("チェックの入った操作はありません（キャプションの編集など）")
+        return
+    # 二重に動かないよう、先にチェックを外す
+    gh.update_issue(number, body=re.sub(r"- \[[xX]\] (.*<!-- quick:)", r"- [ ] \1", body))
+    decision = {"action": QUICK[hit], "reply": ""}
+    if hit == "slot":
+        t = next_slot(load_json(POSTS_FILE, []), load_config())
+        decision["schedule_at"] = t.strftime("%Y-%m-%d %H:%M")
+    print(f"チェック欄から: {decision}")
+    handle(number, decision=decision)
+
+
 def main():
+    if env("EVENT_NAME") == "issues":
+        handle_checkbox(int(env("ISSUE_NUMBER", required=True)))
+        return
     handle(int(env("ISSUE_NUMBER", required=True)), unicodedata.normalize("NFKC", env("COMMENT_BODY", "")).strip())
 
 
@@ -201,16 +242,18 @@ def sweep() -> None:
                 traceback.print_exc()
 
 
-def handle(number: int, fallback_text: str = "") -> None:
-    try:
-        text = pending_text(number)
-    except Exception:  # noqa: BLE001  一覧が取れないときはこのコメントだけ処理
-        traceback.print_exc()
-        text = fallback_text
-    if not text:
-        print("未処理のコメントはありません（前の実行で対応済み）")
-        return
-    print(f"処理するコメント:\n{text}")
+def handle(number: int, fallback_text: str = "", decision: dict | None = None) -> None:
+    text = ""
+    if decision is None:
+        try:
+            text = pending_text(number)
+        except Exception:  # noqa: BLE001  一覧が取れないときはこのコメントだけ処理
+            traceback.print_exc()
+            text = fallback_text
+        if not text:
+            print("未処理のコメントはありません（前の実行で対応済み）")
+            return
+        print(f"処理するコメント:\n{text}")
 
     cfg = load_config()
     posts = load_json(POSTS_FILE, [])
@@ -226,7 +269,8 @@ def handle(number: int, fallback_text: str = "") -> None:
         issue = gh.get_issue(number)
         body = issue.get("body", "")
         current = post.parse_caption(body) or rec.get("caption", "")
-        decision = slash(text) or interpret(text, rec, current, cfg)
+        if decision is None:
+            decision = slash(text) or interpret(text, rec, current, cfg)
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
         error_comment(number, e)
