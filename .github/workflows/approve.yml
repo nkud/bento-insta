@@ -1,6 +1,6 @@
 name: 下書きを承認・修正
 
-# 下書き Issue に /post /redo /skip とコメントすると動く。
+# 下書き Issue へのコメント（ふつうの言葉でOK）や、本文のチェック欄の変更で動く。
 # 公開リポジトリなので、持ち主とコラボレーター（Settings → Collaborators で招待した人）のコメントだけを受け付ける。
 
 on:
@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write        # 予約の時刻合わせ（timer.yml）を起動するため
 
 concurrency:
   group: bento-state
@@ -73,4 +74,13 @@ jobs:
               git pull --rebase origin main && git push origin HEAD:main && break
               sleep 5
             done
+          fi
+
+      - name: 予約の時刻合わせを起動し直す
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if python3 -c "import json,sys; sys.exit(0 if any(p.get('status')=='scheduled' for p in json.load(open('data/posts.json'))) else 1)"; then
+            gh workflow run timer.yml -R "${{ github.repository }}" --ref main || true
           fi

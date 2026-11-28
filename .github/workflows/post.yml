@@ -2,7 +2,7 @@ name: お弁当の下書きを作成・予約投稿
 
 on:
   schedule:
-    - cron: "17 * * * *"          # 予備：1時間ごと（ふだんは Apps Script が5分ごとに起動する）
+    - cron: "17 * * * *"          # 予備：1時間ごと（実際は数時間おき）。予約投稿は timer.yml が時刻どおりに起動する
   workflow_dispatch:
   push:                           # 仕組みを更新したときにも一度動かす（未対応コメントの見直しを含む）
     branches: [main]
@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write        # 予約の時刻合わせ（timer.yml）を起動するため
 
 concurrency:
   group: bento-state            # 投稿・承認・集計が同時に data/ を書き換えないように
@@ -62,4 +63,13 @@ jobs:
               git pull --rebase origin main && git push origin HEAD:main && break
               sleep 5
             done
+          fi
+
+      - name: 予約の時刻合わせを起動し直す
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if python3 -c "import json,sys; sys.exit(0 if any(p.get('status')=='scheduled' for p in json.load(open('data/posts.json'))) else 1)"; then
+            gh workflow run timer.yml -R "${{ github.repository }}" --ref main || true
           fi

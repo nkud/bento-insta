@@ -211,8 +211,12 @@ def publish(rec: dict, cfg: dict) -> None:
     text = parse_caption(issue.get("body", "")) or rec["caption"]
     ig = IG(cfg["instagram"]["graph_version"], cfg["instagram"].get("host", "graph.facebook.com"))
     info = ig.publish_carousel(rec["image_urls"], text)
+    posted = now_jst()
+    if rec.get("scheduled_at"):              # 予約とのずれ（分）を記録する
+        rec["scheduled_for"] = rec["scheduled_at"]
+        rec["delay_min"] = round((posted - dt.datetime.fromisoformat(rec["scheduled_at"])).total_seconds() / 60, 1)
     rec.update({"status": "posted", "ig_media_id": info["id"], "permalink": info.get("permalink"),
-                "posted_at": now_jst().isoformat(), "caption_edited": text != rec["caption"],
+                "posted_at": posted.isoformat(), "caption_edited": text != rec["caption"],
                 "caption": text, "hashtags": caption.hashtags_of(text), "scheduled_at": None})
     try:
         rec["followers_at_post"] = ig.account().get("followers_count")
@@ -224,8 +228,19 @@ def publish(rec: dict, cfg: dict) -> None:
 
 
 def publish_due(posts: list, cfg: dict) -> None:
+    import time
+
     import github_api as gh
     now = now_jst()
+    # 時刻合わせ（timer.yml）は予約の3分前に起こすので、5分以内の予約は時刻ちょうどまで待つ
+    soon = [dt.datetime.fromisoformat(r["scheduled_at"]) for r in posts
+            if r.get("status") == "scheduled" and r.get("scheduled_at")
+            and 0 < (dt.datetime.fromisoformat(r["scheduled_at"]) - now).total_seconds() <= 300]
+    if soon:
+        wait = (min(soon) - now).total_seconds() + 2
+        print(f"予約の時刻まで {int(wait)} 秒待ちます")
+        time.sleep(wait)
+        now = now_jst()
     for rec in posts:
         if rec.get("status") == "scheduled" and rec.get("scheduled_at") \
                 and dt.datetime.fromisoformat(rec["scheduled_at"]) <= now:
@@ -235,7 +250,8 @@ def publish_due(posts: list, cfg: dict) -> None:
             except Exception as e:  # noqa: BLE001
                 traceback.print_exc()
                 rec.update({"status": "draft", "error": str(e)[:500], "scheduled_at": None})
-                gh.comment(rec["issue_number"], f"⚠️ 予約投稿に失敗しました。もう一度 `/post` してください。\n```\n{e}\n```")
+                gh.comment(rec["issue_number"], "⚠️ 予約投稿に失敗しました。原因を直したら「出して」とコメントしてください。"
+                                                f"\n```\n{e}\n```")
                 gh.set_labels(rec["issue_number"], [DRAFT_LABEL])
             save_json(POSTS_FILE, posts)
 

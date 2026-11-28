@@ -1,0 +1,60 @@
+name: 予約の時刻合わせ
+
+# いちばん近い予約の時刻まで待って、投稿の処理（post.yml）を起動する。
+# GitHub の定期実行は数時間遅れることがあるので、予約投稿はこちらが主役。
+# 1回の実行は最長6時間なので、それより先の予約は5時間40分待ってから自分をもう一度起動してつなぐ。
+# 予約が変わったら post.yml / approve.yml がこれを起動し直す（古い待機は自動で取り消される）。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: bento-timer
+  cancel-in-progress: true
+
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: 次の予約まで待つ
+        id: wait
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, datetime as dt
+          posts = json.load(open("data/posts.json"))
+          now = dt.datetime.now(dt.timezone.utc)
+          due = sorted(dt.datetime.fromisoformat(p["scheduled_at"]) for p in posts
+                       if p.get("status") == "scheduled" and p.get("scheduled_at"))
+          if not due:
+              print("mode=none")
+          else:
+              wait = (due[0] - now).total_seconds() - 180   # 準備に1〜2分かかるので3分前に起こす
+              cap = 5 * 3600 + 40 * 60
+              print(f"mode={'post' if wait <= cap else 'relay'}")
+              print(f"seconds={int(max(0, min(wait, cap)))}")
+              print(f"at={due[0].isoformat()}")
+          PY
+          cat "$GITHUB_OUTPUT"
+      - name: 待機
+        if: steps.wait.outputs.mode != 'none'
+        run: |
+          echo "次の予約 ${{ steps.wait.outputs.at }} まで ${{ steps.wait.outputs.seconds }} 秒待ちます"
+          sleep ${{ steps.wait.outputs.seconds }}
+      - name: 投稿の処理を起動
+        if: steps.wait.outputs.mode == 'post'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run post.yml -R "${{ github.repository }}" --ref main
+      - name: 6時間を超える予約は待機をつなぐ
+        if: steps.wait.outputs.mode == 'relay'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run timer.yml -R "${{ github.repository }}" --ref main
