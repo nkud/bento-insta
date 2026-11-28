@@ -47,6 +47,7 @@ def main():
              "saved": ins.get("saved"), "shares": ins.get("shares"),
              "reach": ins.get("reach"), "views": ins.get("views"),
              "total_interactions": ins.get("total_interactions"),
+             "follows": ins.get("follows"), "profile_visits": ins.get("profile_visits"),
              "age_hours": round(age_h, 1), "collected_at": now.isoformat()}
         p["metrics"] = m
         if p.get("followers_at_post") is None:

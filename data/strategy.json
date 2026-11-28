@@ -1,47 +1,144 @@
 {
-  "updated_at": "2026-11-28T10:57:28.165528+09:00",
+  "updated_at": "2026-11-29T01:42:34.269625+09:00",
   "n_posts": 2,
   "learning_active": false,
-  "arms": {
-    "title_style": {
-      "plain": {
-        "n": 2,
-        "mean": 0.0,
-        "likes_mean": 0.0
-      }
-    },
-    "pen": {
-      "marker": {
-        "n": 1,
-        "mean": 0.0,
-        "likes_mean": 0.0
-      },
-      "thin": {
-        "n": 1,
-        "mean": 0.0,
-        "likes_mean": 0.0
-      }
-    },
-    "caption_length": {
-      "long": {
-        "n": 2,
-        "mean": 0.0,
-        "likes_mean": 0.0
+  "experiments": {
+    "format": {
+      "status": "active",
+      "winner": null,
+      "why": "判定まで各パターンあと6件以上",
+      "arms": {
+        "carousel": {
+          "n": 0,
+          "reach": 0.0,
+          "actions": 0.0,
+          "rate": 0.25,
+          "lo": 0.0,
+          "hi": 0.93,
+          "p_best": 0.497
+        },
+        "reel": {
+          "n": 0,
+          "reach": 0.0,
+          "actions": 0.0,
+          "rate": 0.25,
+          "lo": 0.0,
+          "hi": 1.01,
+          "p_best": 0.502
+        }
       }
     },
     "hashtag_count": {
-      "3": {
-        "n": 1,
-        "mean": 0.0,
-        "likes_mean": 0.0
-      },
-      "5": {
-        "n": 1,
-        "mean": 0.0,
-        "likes_mean": 0.0
+      "status": "active",
+      "winner": null,
+      "why": "判定まで各パターンあと6件以上",
+      "arms": {
+        "3": {
+          "n": 0,
+          "reach": 0.0,
+          "actions": 0.0,
+          "rate": 0.25,
+          "lo": 0.0,
+          "hi": 0.93,
+          "p_best": 0.497
+        },
+        "5": {
+          "n": 0,
+          "reach": 0.0,
+          "actions": 0.0,
+          "rate": 0.25,
+          "lo": 0.0,
+          "hi": 1.01,
+          "p_best": 0.502
+        }
+      }
+    },
+    "title_style": {
+      "status": "waiting",
+      "winner": null,
+      "why": "順番待ち（同時に試すのは2つまで）",
+      "arms": {
+        "kakko": {
+          "n": 0,
+          "reach": 0.0,
+          "actions": 0.0,
+          "rate": 0.25,
+          "lo": 0.0,
+          "hi": 0.93,
+          "p_best": 0.329
+        },
+        "plain": {
+          "n": 2,
+          "reach": 2.0,
+          "actions": 0.0,
+          "rate": 0.25,
+          "lo": 0.0,
+          "hi": 1.01,
+          "p_best": 0.332
+        },
+        "date": {
+          "n": 0,
+          "reach": 0.0,
+          "actions": 0.0,
+          "rate": 0.25,
+          "lo": 0.0,
+          "hi": 1.01,
+          "p_best": 0.339
+        }
+      }
+    },
+    "caption_length": {
+      "status": "waiting",
+      "winner": null,
+      "why": "順番待ち（同時に試すのは2つまで）",
+      "arms": {
+        "short": {
+          "n": 0,
+          "reach": 0.0,
+          "actions": 0.0,
+          "rate": 0.25,
+          "lo": 0.0,
+          "hi": 0.93,
+          "p_best": 0.497
+        },
+        "long": {
+          "n": 0,
+          "reach": 0.0,
+          "actions": 0.0,
+          "rate": 0.25,
+          "lo": 0.0,
+          "hi": 1.01,
+          "p_best": 0.502
+        }
+      }
+    },
+    "pen": {
+      "status": "waiting",
+      "winner": null,
+      "why": "順番待ち（同時に試すのは2つまで）",
+      "arms": {
+        "marker": {
+          "n": 1,
+          "reach": 1.0,
+          "actions": 0.0,
+          "rate": 0.25,
+          "lo": 0.0,
+          "hi": 0.92,
+          "p_best": 0.497
+        },
+        "thin": {
+          "n": 1,
+          "reach": 1.0,
+          "actions": 0.0,
+          "rate": 0.25,
+          "lo": 0.0,
+          "hi": 1.01,
+          "p_best": 0.502
+        }
       }
     }
   },
+  "prior_rate": 0.0,
   "groups": {
     "title_style": {
       "plain": {

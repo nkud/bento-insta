@@ -69,6 +69,8 @@ TOOL = {
             "schedule_at": {"type": "string", "description": "schedule のとき。JST の日時 'YYYY-MM-DD HH:MM'。過去にしない"},
             "redo_memo": {"type": "string", "description": "redo のとき、作り直しに反映するメモ（おかず名の訂正、エピソードなど）"},
             "pen": {"type": "string", "enum": ["", "marker", "thin"], "description": "文字の太さの指示があれば（marker=太め, thin=細め）"},
+            "format": {"type": "string", "enum": ["", "carousel", "reel"],
+                       "description": "投稿形式の指示があれば（carousel=写真2枚、reel=動画のリール）。指示がなければ空"},
             "title_style": {"type": "string", "enum": ["", "kakko", "plain", "date"],
                             "description": "タイトルの書き方の指示があれば（kakko=＼〇〇弁当／, plain=〇〇弁当, date=日付つき）。日付を消して→plain"},
             "reply": {"type": "string", "description": "コメントした人への短い返事（日本語、1〜2文、です・ます調）。"
@@ -87,6 +89,7 @@ PROMPT = """お弁当の Instagram 投稿の「下書き」に、家族がコメ
 お弁当名: {title}
 状態: {status}{scheduled}
 2枚目のタイトルの書き方: {title_style}（kakko=＼〇〇弁当／, plain=〇〇弁当, date=日付つき）
+投稿形式: {fmt}（carousel=写真2枚、reel=動画のリール）
 
 # 2枚目（手書き画像）のおかず（番号: 名前［補足］）
 {dishes}
@@ -105,6 +108,7 @@ PROMPT = """お弁当の Instagram 投稿の「下書き」に、家族がコメ
   dish_edits は番号で指定し、頼まれていないおかずは入れない。「全部の（）を消して」なら補足のある全部のおかずに note=""
 - お弁当名やおかず名の訂正は、画像（edit_image）とキャプション（new_caption）の両方に反映する
 - 写真の読み取り自体が大きく間違っていて、おかずの数や位置から直す必要があるときだけ → redo
+- 「リールで」「動画で」「カルーセルで」「写真で」など投稿形式の指示 → format に入れる（投稿や予約の指示も一緒なら action はそちら、無ければ none）
 - 「やめる」「出さない」「ボツ」→ skip
 - 感想や質問など、操作の指示ではない／どちらとも取れる → none（推測で投稿しない）"""
 
@@ -118,6 +122,7 @@ def interpret(text: str, rec: dict, current_caption: str, cfg: dict) -> dict:
         status={"draft": "確認待ち", "scheduled": "予約済み"}.get(rec.get("status"), rec.get("status")),
         scheduled=f"（{dt.datetime.fromisoformat(rec['scheduled_at']):%m/%d %H:%M}）" if rec.get("scheduled_at") else "",
         title_style=(rec.get("variant") or {}).get("title_style", ""),
+        fmt=(rec.get("variant") or {}).get("format", "carousel"),
         dishes="\n".join(f"{i}: {d.get('name', '')}" + (f"［{d['note']}］" if d.get("note") else "")
                          + ("（非表示）" if d.get("hidden") else "") for i, d in enumerate(a.get("dishes", []))),
         caption=current_caption,
@@ -231,6 +236,14 @@ def handle(number: int, fallback_text: str = "") -> None:
     print(f"判断: {decision}")
 
     try:
+        # 投稿形式の切り替え（「リールで」「カルーセルで」。投稿・予約と同時でもよい）
+        fmt = decision.get("format")
+        if fmt and action not in ("redo", "edit_image") and fmt != (rec.get("variant") or {}).get("format", "carousel"):
+            post.set_format(rec, fmt)
+            body = post.replace_caption(post.issue_body(rec, strat.load()), current)
+            gh.update_issue(number, body=body)
+            gh.comment(number, "🎬 リール（動画）で出すようにしました。" if rec["variant"].get("format") == "reel"
+                       else "🖼 写真2枚のカルーセルで出すようにしました。")
         # キャプションの修正（投稿・予約と同時でもよい）
         new_cap = (decision.get("new_caption") or "").strip()
         if new_cap and new_cap != current.strip() and action != "redo":
@@ -264,7 +277,7 @@ def handle(number: int, fallback_text: str = "") -> None:
         elif action == "redo":
             import drive
             folder = env("DRIVE_FOLDER_ID") or cfg["drive"]["folder_id"]
-            override = {k: decision.get(k) for k in ("pen", "title_style") if decision.get(k)}
+            override = {k: decision.get(k) for k in ("pen", "title_style", "format") if decision.get(k)}
             post.build_draft(drive.service(), folder, rec, cfg, strat.load(),
                              extra_memo=decision.get("redo_memo", ""), variant_override=override)
             rec.update({"status": "draft", "scheduled_at": None})
@@ -274,7 +287,7 @@ def handle(number: int, fallback_text: str = "") -> None:
 
         elif action == "edit_image":
             import drive
-            override = {k: decision.get(k) for k in ("pen", "title_style") if decision.get(k)}
+            override = {k: decision.get(k) for k in ("pen", "title_style", "format") if decision.get(k)}
             post.rerender_draft(drive.service(), rec, cfg, title=decision.get("image_title"),
                                 dish_edits=decision.get("dish_edits"), variant_override=override)
             body = gh.get_issue(number).get("body", "")

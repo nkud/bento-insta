@@ -94,11 +94,11 @@ def make_post(img: Image.Image, note: str, cfg: dict, strategy: dict, seed: int,
     analysis = vision.analyze(img, note, cfg["claude"]["model"])
     if not analysis.get("is_bento", True):
         raise ValueError("お弁当の写真ではないと判定されました")
-    variant = strat.choose_variant(cfg, strategy, random.Random(seed))
-    variant.update({k: v for k, v in (variant_override or {}).items() if v})
+    planned = strat.choose_variant(cfg, strategy, random.Random(seed))
+    variant = {**planned, **{k: v for k, v in (variant_override or {}).items() if v}}
     images = render_images(img, analysis, variant, cfg, seed)
     text = caption.build(analysis, note, variant, strategy, cfg)
-    return {"analysis": analysis, "variant": variant, "caption": text, "images": images}
+    return {"analysis": analysis, "variant": variant, "variant_planned": planned, "caption": text, "images": images}
 
 
 # ------------------------------------------------------------------ 下書き Issue
@@ -111,12 +111,16 @@ def issue_body(rec: dict, strategy: dict) -> str:
         hint = f"\n> 📈 これまでのデータでは **{'・'.join(f'{h}時' for h in sorted(hours))}** ごろの投稿が伸びやすいです\n"
     memo_line = f"\n**メモ:** {rec['memo']}\n" if rec.get("memo") else ""
     v = rec.get("variant", {})
+    fmt_line = ""
+    if v.get("format") == "reel" and rec.get("video_url"):
+        fmt_line = (f"\n**🎬 この投稿はリール（動画）で出します**（2枚の写真から作った8秒の動画・音なし）： "
+                    f"[動画を見る]({rec['video_url']})　カルーセルにしたいときは「カルーセルで出して」とコメント\n")
     return f"""## 🍱 {rec['title']}
 
 | {" | ".join(heads)} |
 |{"---|" * len(urls)}
 | {" | ".join(f'<img src="{u}" width="260">' for u in urls)} |
-{memo_line}
+{memo_line}{fmt_line}
 ### ✏️ キャプション
 下の枠の中を編集すると、そのまま投稿されます（右上の「…」→ Edit）。
 
@@ -133,7 +137,7 @@ def issue_body(rec: dict, strategy: dict) -> str:
 - 「エビじゃなくてホタテ」「文字を太くして作り直して」→ 画像から作り直す
 - 「これはやめとく」→ 投稿しない
 {hint}
-<sub>パターン: タイトル={v.get('title_style')} / フォント={v.get('font')} / コメント={v.get('caption_length')} / タグ数={v.get('hashtag_count')}</sub>
+<sub>パターン: 形式={v.get('format', 'carousel')} / タイトル={v.get('title_style')} / ペン={v.get('pen')} / コメント={v.get('caption_length')} / タグ数={v.get('hashtag_count')}</sub>
 <!-- drive_file_id: {rec['drive_file_id']} -->
 """
 
@@ -147,6 +151,32 @@ def replace_caption(body: str, caption: str) -> str:
     """Issue 本文のキャプション枠だけを書き換える。"""
     new = f"<!-- caption:start -->\n```text\n{caption.strip()}\n```\n<!-- caption:end -->"
     return re.sub(r"<!-- caption:start -->.*?<!-- caption:end -->", lambda _: new, body, flags=re.S)
+
+
+def attach_reel(rec: dict, images: list[bytes], stamp: str) -> None:
+    """パターンがリールなら、1枚目→2枚目の短い動画を作って置き場に上げる。"""
+    import hosting
+    rec.pop("video_url", None)
+    if (rec.get("variant") or {}).get("format") != "reel":
+        return
+    import reel
+    try:
+        video = reel.render(images[0], images[1])
+        rec["video_url"] = hosting.upload(f"media/{stamp}-{rec['drive_file_id'][:8]}-reel.mp4", video)
+    except Exception as e:  # noqa: BLE001  動画が作れなければカルーセルで出す
+        print(f"リール動画を作れませんでした（カルーセルで投稿します）: {e}")
+        rec["variant"] = {**rec["variant"], "format": "carousel"}
+
+
+def set_format(rec: dict, fmt: str) -> None:
+    """カルーセル⇔リールを切り替える（画像は作り直さない）。"""
+    import requests
+    rec["variant"] = {**(rec.get("variant") or {}), "format": fmt}
+    if fmt == "reel":
+        imgs = [requests.get(u, timeout=60).content for u in rec["image_urls"][:2]]
+        attach_reel(rec, imgs, now_jst().strftime("%Y%m%d-%H%M%S"))
+    else:
+        rec.pop("video_url", None)
 
 
 def build_draft(svc, folder: str, rec: dict, cfg: dict, strategy: dict, extra_memo: str = "",
@@ -165,7 +195,9 @@ def build_draft(svc, folder: str, rec: dict, cfg: dict, strategy: dict, extra_me
     stamp = now_jst().strftime("%Y%m%d-%H%M%S")
     urls = [hosting.upload(f"media/{stamp}-{f['id'][:8]}-{i}.jpg", b) for i, b in enumerate(p["images"], 1)]
     rec.update({"memo": note, "title": p["analysis"]["title"], "analysis": p["analysis"],
-                "variant": p["variant"], "caption": p["caption"], "image_urls": urls, "error": None})
+                "variant": p["variant"], "variant_planned": p["variant_planned"], "caption": p["caption"],
+                "image_urls": urls, "error": None})
+    attach_reel(rec, p["images"], stamp)
 
 
 def rerender_draft(svc, rec: dict, cfg: dict, title: str | None = None, dish_edits: list | None = None,
@@ -200,6 +232,7 @@ def rerender_draft(svc, rec: dict, cfg: dict, title: str | None = None, dish_edi
     stamp = now_jst().strftime("%Y%m%d-%H%M%S")
     urls = [hosting.upload(f"media/{stamp}-{rec['drive_file_id'][:8]}-{i}.jpg", b) for i, b in enumerate(images, 1)]
     rec.update({"analysis": analysis, "title": analysis["title"], "variant": variant, "image_urls": urls, "error": None})
+    attach_reel(rec, images, stamp)
 
 
 # ------------------------------------------------------------------ 投稿
@@ -210,7 +243,10 @@ def publish(rec: dict, cfg: dict) -> None:
     issue = gh.get_issue(rec["issue_number"])
     text = parse_caption(issue.get("body", "")) or rec["caption"]
     ig = IG(cfg["instagram"]["graph_version"], cfg["instagram"].get("host", "graph.facebook.com"))
-    info = ig.publish_carousel(rec["image_urls"], text)
+    if (rec.get("variant") or {}).get("format") == "reel" and rec.get("video_url"):
+        info = ig.publish_reel(rec["video_url"], text, cover_url=rec["image_urls"][0])
+    else:
+        info = ig.publish_carousel(rec["image_urls"], text)
     posted = now_jst()
     if rec.get("scheduled_at"):              # 予約とのずれ（分）を記録する
         rec["scheduled_for"] = rec["scheduled_at"]

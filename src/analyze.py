@@ -17,6 +17,7 @@ from collections import defaultdict
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from common import DATA, POSTS_FILE, ROOT, STRATEGY_FILE, load_config, load_json, now_jst, save_json  # noqa: E402
+import stats  # noqa: E402
 
 WEEK = "月火水木金土日"
 MAIN_JA = {"meat": "肉", "fish": "魚", "egg": "卵", "tofu_veg": "豆腐・野菜", "rice_dish": "ご飯もの",
@@ -109,17 +110,19 @@ TOOL = {
 }
 
 
-def llm_insights(views, groups, tags, model) -> dict:
+def llm_insights(views, groups, tags, model, ev=None) -> dict:
     from llm import call_tool
     top = sorted(views, key=lambda v: -v["score"])[:3]
     bottom = sorted(views, key=lambda v: v["score"])[:3]
     brief = lambda v: {"title": v["title"], "score": v["score"], "likes": v["likes"], "saved": v["saved"],
                        "reach": v["reach"], "posted": v["posted_at"].strftime("%a %H:%M"),
                        "caption": v["caption"][:400]}
-    payload = {"posts": len(views), "groups": groups, "hashtags_top": tags[:15], "hashtags_bottom": tags[-10:],
+    payload = {"posts": len(views), "experiments": (ev or {}).get("experiments"), "groups": groups, "hashtags_top": tags[:15], "hashtags_bottom": tags[-10:],
                "top_posts": [brief(v) for v in top], "bottom_posts": [brief(v) for v in bottom]}
     prompt = ("お弁当の Instagram アカウントの投稿データです。スコアは (いいね+保存×2+シェア×2+コメント×3)/リーチ×100。"
               "件数(n)が少ないグループの差は偶然の可能性が高いので、断定せず慎重に扱ってください。"
+              "experiments は統計で判定した結果です（rate=100リーチあたりの反応、lo〜hi=90%区間、p_best=一番良い確率）。"
+              "status が decided 以外の軸について、勝ち負けを断定しないでください。"
               "数字の根拠を示しながら、次の投稿で何を変えるとよいか具体的にまとめてください。\n\n"
               + json.dumps(payload, ensure_ascii=False, default=str))
     return call_tool(model, TOOL, prompt, max_tokens=3000)
@@ -160,15 +163,34 @@ def _trend(views) -> str:
             f'<text x="{pad}" y="14" class="axlab">最大 {int(mx)}</text></svg></div>')
 
 
-def render_html(views, groups, tags, ins, active, cfg) -> str:
+def _experiments(ev: dict) -> str:
+    if not ev:
+        return ""
+    st_ja = {"active": "試行中", "decided": "決着", "waiting": "順番待ち"}
+    rows = []
+    for dim, e in ev.items():
+        arms = e.get("arms", {})
+        cells = "".join(
+            f'<div class="row"><span class="lab">{html.escape(ARM_JA.get(a, a))}</span>'
+            f'<span class="val">{x["rate"]}</span><span class="n">{x["lo"]}〜{x["hi"]}</span>'
+            f'<span class="n">n={x["n"]} / 一番の確率 {x["p_best"]:.0%}</span></div>' for a, x in arms.items())
+        win = f'（勝ち：{html.escape(ARM_JA.get(str(e.get("winner")), str(e.get("winner"))))}）' if e.get("winner") else ""
+        rows.append(f'<div class="card"><h3>{DIM_JA.get(dim, dim)}　{st_ja.get(e["status"], e["status"])}{win}</h3>'
+                    f'{cells}<p class="sub">{html.escape(e.get("why", ""))}</p></div>')
+    return ('<div class="card wide"><h3>パターンの比較（100リーチあたりの反応、90%区間）</h3>'
+            '<p class="sub">同時に試すのは2つまで。各パターンを均等にランダムで割り当て、一番良い確率が95%を超えたら決着します。</p></div>'
+            + "".join(rows))
+
+
+def render_html(views, groups, tags, ins, active, cfg, ev=None) -> str:
     n = len(views)
     kpi = lambda label, val: f'<div class="kpi"><div class="kv">{val}</div><div class="kl">{label}</div></div>'
     avg = lambda k: round(st.mean(v[k] for v in views), 1) if views else "-"
     top = sorted(views, key=lambda v: -v["score"])[:5]
     li = lambda xs: "".join(f"<li>{html.escape(x)}</li>" for x in xs)
     dims = list(cfg["experiment"]["dimensions"]) + ["main", "tone", "dish_count", "weekday", "hour"]
-    status = ("学習中：分析結果を次の投稿に反映しています" if active else
-              f"データ収集中：{cfg['analysis']['min_posts_for_learning']}件たまったら反映を始めます")
+    status = ("決着したパターンを次の投稿に使っています" if active else
+              "試行中：各パターンを均等に試して、差がはっきりするのを待っています")
     top_rows = "".join(
         f'<tr><td><a href="{html.escape(v["permalink"] or "#")}">{html.escape(v["title"])}</a></td>'
         f'<td>{v["posted_at"]:%m/%d %H:%M}</td><td>{int(v["likes"])}</td><td>{int(v["saved"])}</td>'
@@ -203,7 +225,7 @@ a{{color:var(--bar)}} .status{{display:inline-block;margin-top:8px;padding:4px 1
 <h1>お弁当インスタ レポート</h1><div class="sub">{now_jst():%Y/%m/%d %H:%M} 更新 ・ 投稿から{cfg['analysis']['mature_hours']}時間以上たった {n} 件で集計</div>
 <div class="status">{status}</div>
 <div class="kpis">{kpi("集計した投稿", n)}{kpi("平均いいね", avg("likes"))}{kpi("平均保存", avg("saved"))}{kpi("平均リーチ", avg("reach"))}{kpi("平均スコア", avg("score"))}</div>
-<div class="grid">{ins_html}{_trend(views)}
+<div class="grid">{ins_html}{_experiments(ev)}{_trend(views)}
 {''.join(_bars(d, groups[d]) for d in dims if d in groups)}
 <div class="card wide"><h3>スコア上位の投稿</h3><table><tr><th>お弁当</th><th>投稿</th><th>いいね</th><th>保存</th><th>リーチ</th><th>スコア</th></tr>{top_rows}</table></div>
 <div class="card wide"><h3>ハッシュタグ別（3回以上使ったもの・平均との差）</h3><table><tr><th>タグ</th><th>回数</th><th>平均スコア</th><th>差</th></tr>{tag_rows}</table></div>
@@ -236,21 +258,22 @@ def main():
              and (now - dt.datetime.fromisoformat(p["posted_at"])).total_seconds() / 3600 >= mature]
     groups = group_stats(views)
     tags = hashtag_stats(views)
-    active = len(views) >= cfg["analysis"]["min_posts_for_learning"]
 
     old = load_json(STRATEGY_FILE, {})
+    ev = stats.evaluate(posts, cfg, old)
+    active = any(e["status"] == "decided" for e in ev["experiments"].values())
     ins = old.get("insights")
     if views and len(views) >= 3 and not args.no_llm and (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_CODE_OAUTH_TOKEN")):
-        ins = llm_insights(views, groups, tags, cfg["claude"]["model"])
+        ins = llm_insights(views, groups, tags, cfg["claude"]["model"], ev)
 
     strategy = {
         "updated_at": now.isoformat(), "n_posts": len(views), "learning_active": active,
-        "arms": {d: groups.get(d, {}) for d in cfg["experiment"]["dimensions"]},
+        "experiments": ev["experiments"], "prior_rate": ev["prior_rate"],
         "groups": groups, "hashtags": tags[:40], "insights": ins,
     }
     save_json(STRATEGY_FILE, strategy)
     (ROOT / "docs").mkdir(exist_ok=True)
-    (ROOT / "docs" / "report.html").write_text(render_html(views, groups, tags, ins, active, cfg), encoding="utf-8")
+    (ROOT / "docs" / "report.html").write_text(render_html(views, groups, tags, ins, active, cfg, ev["experiments"]), encoding="utf-8")
     md = render_md(views, ins, active)
     (DATA / "report.md").write_text(md, encoding="utf-8")
     if os.environ.get("GITHUB_STEP_SUMMARY"):

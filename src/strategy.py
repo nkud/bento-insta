@@ -1,32 +1,46 @@
-"""どの「上げ方」を使うか決める（ε-greedy：基本は勝ちパターン、一部は新しいパターンを試す）。"""
+"""どのパターン（上げ方）を使うか決める。
+
+- 試行中の軸：各パターンを均等にランダムで割り当てる（これまでの割り当て数が少ないものから）。
+  勝ちパターンに寄せると偶然の差で決まってしまうので、決着までは寄せない。
+- 決着した軸：勝ちパターンを使う。
+- 順番待ちの軸：config の default を使う（比較に混ざらないよう固定）。
+"""
 from __future__ import annotations
 
 import random
+from collections import Counter
 
-from common import STRATEGY_FILE, load_json
+from common import POSTS_FILE, STRATEGY_FILE, load_json
 
 
 def load() -> dict:
     return load_json(STRATEGY_FILE, {})
 
 
-def choose_variant(cfg: dict, strategy: dict, rng: random.Random | None = None) -> dict:
+def choose_variant(cfg: dict, strategy: dict, rng: random.Random | None = None,
+                   posts: list | None = None) -> dict:
     rng = rng or random.Random()
     exp = cfg["experiment"]
-    arms_stats = strategy.get("arms", {})
+    states = strategy.get("experiments") or {}
+    defaults = exp.get("defaults", {})
+    if posts is None:
+        posts = load_json(POSTS_FILE, [])
+    live = [p for p in posts if p.get("status") in ("draft", "scheduled", "posted")]
+    order = exp.get("order") or list(exp["dimensions"])
+    n_active = exp.get("max_active", 2)
+    active_dims = [d for d in order if (states.get(d) or {}).get("status") == "active"]
+    if not states:                                   # 初回（まだ評価がない）は先頭から2つを試行中に
+        active_dims = [d for d in order if d in exp["dimensions"]][:n_active]
     variant = {}
     for dim, options in exp["dimensions"].items():
-        stats = arms_stats.get(dim, {})
-        counts = {str(o): stats.get(str(o), {}).get("n", 0) for o in options}
-        under = [o for o in options if counts[str(o)] < exp["min_samples_per_arm"]]
-        if under:                                   # まだ試行が足りないものを優先
-            pick = rng.choice(under)
-        elif rng.random() < exp["epsilon"]:         # 探索
-            pick = rng.choice(options)
-        else:                                       # 活用：平均スコア最大（同点ならランダム）
-            means = {str(o): stats.get(str(o), {}).get("mean", 0) for o in options}
-            top = max(means.values())
-            pick = rng.choice([o for o in options if means[str(o)] == top])
+        st = states.get(dim) or {}
+        if st.get("status") == "decided" and st.get("winner") is not None:
+            pick = next((o for o in options if str(o) == str(st["winner"])), options[0])
+        elif dim in active_dims:
+            used = Counter(str((p.get("variant_planned") or p.get("variant") or {}).get(dim)) for p in live)
+            low = min(used.get(str(o), 0) for o in options)
+            pick = rng.choice([o for o in options if used.get(str(o), 0) == low])
+        else:
+            pick = defaults.get(dim, options[0])
         variant[dim] = pick
     return variant
-
