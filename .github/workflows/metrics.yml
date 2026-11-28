@@ -12,6 +12,8 @@ on:
 
 permissions:
   contents: write
+  issues: write
+  actions: read
 
 concurrency:
   group: bento-state
@@ -56,7 +58,17 @@ jobs:
           name: report
           path: docs/report.html
 
+      - name: 運用ボード（予定と異常のお知らせ）を更新
+        if: always()
+        continue-on-error: true
+        run: python src/board.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+
       - name: コミット
+        if: always()
         run: |
           git config user.name "bento-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
