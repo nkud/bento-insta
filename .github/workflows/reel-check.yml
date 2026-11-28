@@ -1,0 +1,25 @@
+name: リール動画の受け付け確認（公開しない）
+on:
+  workflow_dispatch:
+    inputs:
+      video_url: {description: "動画の URL", required: true}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install requests pyyaml
+      - run: |
+          cd src && python - <<'PY'
+          import os
+          from instagram import IG
+          ig = IG("v26.0", "graph.facebook.com")
+          cid = ig.reel_container(os.environ["URL"], "確認用（公開しません）")
+          print("OK: 受け付けられました（入れ物ID", cid, "）。公開はしていません")
+          PY
+        env:
+          URL: ${{ inputs.video_url }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}

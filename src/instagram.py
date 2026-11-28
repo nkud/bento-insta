@@ -60,13 +60,27 @@ class IG:
         info = self.get(media["id"], fields="id,permalink,timestamp")
         return info
 
+    def reel_container(self, video_url: str, caption: str, cover_url: str | None = None) -> str:
+        """リールの入れ物を作って、動画の処理が終わるまで待つ（まだ公開しない）。"""
+        params = {"media_type": "REELS", "video_url": video_url, "caption": caption, "share_to_feed": "true"}
+        if cover_url:
+            params["cover_url"] = cover_url
+        c = self.post(f"{self.user_id}/media", **params)
+        self._wait(c["id"], timeout=600)
+        return c["id"]
+
+    def publish_reel(self, video_url: str, caption: str, cover_url: str | None = None) -> dict:
+        cid = self.reel_container(video_url, caption, cover_url)
+        media = self.post(f"{self.user_id}/media_publish", creation_id=cid)
+        return self.get(media["id"], fields="id,permalink,timestamp")
+
     # ---- 指標
     def media_fields(self, media_id: str) -> dict:
         return self.get(media_id, fields="like_count,comments_count,timestamp,permalink")
 
     def media_insights(self, media_id: str,
                        metrics=("reach", "views", "saved", "shares", "likes", "comments",
-                                "total_interactions")) -> dict:
+                                "total_interactions", "follows", "profile_visits")) -> dict:
         def fetch(ms):
             data = self.get(f"{media_id}/insights", metric=",".join(ms))
             return {d["name"]: d["values"][0]["value"] for d in data.get("data", [])}
