@@ -231,7 +231,21 @@
       "#炊き込みご飯",
       "#芋あん春巻き"
     ],
-    "followers_at_post": 1
+    "followers_at_post": 1,
+    "metrics": {
+      "likes": 0,
+      "comments": 0,
+      "saved": 0,
+      "shares": 0,
+      "reach": 0,
+      "views": 0,
+      "total_interactions": 0,
+      "follows": 0,
+      "profile_visits": 0,
+      "age_hours": 16.9,
+      "collected_at": "2026-11-29T09:34:39.065304+09:00"
+    },
+    "snapshots": {}
   },
   {
     "drive_file_id": "1WN_GNFxRidRWPXoz24ecuV7lZcTvirR9",
@@ -346,8 +360,10 @@
       "reach": 1,
       "views": 4,
       "total_interactions": 0,
-      "age_hours": 73.3,
-      "collected_at": "2026-11-28T10:57:21.797047+09:00"
+      "follows": 0,
+      "profile_visits": 0,
+      "age_hours": 95.9,
+      "collected_at": "2026-11-29T09:34:39.065304+09:00"
     },
     "snapshots": {
       "24": {
@@ -493,10 +509,26 @@
       "reach": 0,
       "views": 0,
       "total_interactions": 0,
-      "age_hours": 10.9,
-      "collected_at": "2026-11-28T10:57:21.797047+09:00"
+      "follows": 0,
+      "profile_visits": 0,
+      "age_hours": 33.6,
+      "collected_at": "2026-11-29T09:34:39.065304+09:00"
     },
-    "snapshots": {}
+    "snapshots": {
+      "24": {
+        "likes": 0,
+        "comments": 0,
+        "saved": 0,
+        "shares": 0,
+        "reach": 0,
+        "views": 0,
+        "total_interactions": 0,
+        "follows": 0,
+        "profile_visits": 0,
+        "age_hours": 33.6,
+        "collected_at": "2026-11-29T09:34:39.065304+09:00"
+      }
+    }
   },
   {
     "drive_file_id": "16_U-yMqAqWTtqvvYDBnHNWYHVkbBNIRy",
@@ -622,8 +654,10 @@
       "reach": 0,
       "views": 0,
       "total_interactions": 0,
-      "age_hours": 44.5,
-      "collected_at": "2026-11-28T10:57:21.797047+09:00"
+      "follows": 0,
+      "profile_visits": 0,
+      "age_hours": 67.1,
+      "collected_at": "2026-11-29T09:34:39.065304+09:00"
     },
     "snapshots": {
       "24": {
@@ -761,8 +795,10 @@
       "reach": 1,
       "views": 4,
       "total_interactions": 0,
-      "age_hours": 93.2,
-      "collected_at": "2026-11-28T10:57:21.797047+09:00"
+      "follows": 0,
+      "profile_visits": 0,
+      "age_hours": 115.8,
+      "collected_at": "2026-11-29T09:34:39.065304+09:00"
     },
     "snapshots": {
       "24": {
