@@ -977,5 +977,339 @@
       "#お弁当記録"
     ],
     "followers_at_post": 1
+  },
+  {
+    "drive_file_id": "1VwldcT3QNKhcJsY2F_gLnHH6_xsw4dnS",
+    "drive_name": "IMG_1813.HEIC",
+    "drive_created": "2026-11-30T04:01:17.276Z",
+    "attempts": 1,
+    "drive_description": null,
+    "memo": "",
+    "title": "豚の焼肉弁当",
+    "analysis": {
+      "is_bento": true,
+      "title": "豚の焼肉弁当",
+      "bento_bbox": {
+        "x0": 0.2,
+        "y0": 0.18,
+        "x1": 0.78,
+        "y1": 0.78
+      },
+      "dishes": [
+        {
+          "name": "豚の焼肉",
+          "note": "ごまをふって",
+          "x": 0.55,
+          "y": 0.38
+        },
+        {
+          "name": "ご飯",
+          "note": "レタスを敷いて",
+          "x": 0.45,
+          "y": 0.27
+        },
+        {
+          "name": "小松菜としらす和え",
+          "x": 0.3,
+          "y": 0.37
+        },
+        {
+          "name": "卵焼き",
+          "x": 0.35,
+          "y": 0.5
+        },
+        {
+          "name": "ウインナー",
+          "x": 0.55,
+          "y": 0.56
+        },
+        {
+          "name": "ひじき煮",
+          "x": 0.35,
+          "y": 0.66
+        },
+        {
+          "name": "ツナマカロニサラダ",
+          "x": 0.5,
+          "y": 0.67
+        }
+      ],
+      "main": "meat",
+      "tone": "brown",
+      "box": "1段（オレンジ色の楕円弁当箱）",
+      "highlights": [
+        "ごまをふったつやつやの焼肉がご飯の上にドン",
+        "レタスの緑と卵焼きの黄色で彩りアップ",
+        "ひじき煮やマカロニサラダなど副菜が充実"
+      ],
+      "prep": {
+        "night": [
+          "ひじき煮",
+          "ツナマカロニサラダ",
+          "小松菜としらす和え"
+        ],
+        "morning": [
+          "豚の焼肉",
+          "卵焼き",
+          "ウインナー"
+        ],
+        "stock": [
+          {
+            "name": "ひじき煮",
+            "keep": "冷蔵3日"
+          },
+          {
+            "name": "小松菜としらす和え",
+            "keep": "冷蔵2日"
+          }
+        ],
+        "tip": "副菜は前の晩に作って、朝は焼くだけに。カップで仕切ると味移りも防げます。"
+      }
+    },
+    "variant": {
+      "format": "carousel",
+      "hashtag_count": 3,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker"
+    },
+    "variant_planned": {
+      "format": "carousel",
+      "hashtag_count": 3,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker"
+    },
+    "caption": "豚の焼肉弁当\n☆豚の焼肉\n☆ご飯\n☆小松菜としらす和え\n☆卵焼き\n☆ウインナー\n☆ひじき煮\n☆ツナマカロニサラダ\n\nごまをふったつやつや焼肉をご飯にドンと乗せたよ。今日も在宅おつかれさま、副菜もいろいろ入れたから午後もがんばってね🍱\n\n#在宅だんな弁当\n#わっぱ弁当\n#豚の焼肉弁当",
+    "image_urls": [
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261201-002144-1VwldcT3-1.jpg",
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261201-002144-1VwldcT3-2.jpg"
+    ],
+    "error": null,
+    "issue_number": 9,
+    "status": "draft"
+  },
+  {
+    "drive_file_id": "1ApaO7bQmAT8IG3MGH4O1ljSk9TgQmmS0",
+    "drive_name": "IMG_1801.HEIC",
+    "drive_created": "2026-11-30T04:01:53.531Z",
+    "attempts": 1,
+    "drive_description": null,
+    "memo": "",
+    "title": "焼き鮭弁当",
+    "analysis": {
+      "is_bento": true,
+      "title": "焼き鮭弁当",
+      "bento_bbox": {
+        "x0": 0.04,
+        "y0": 0.28,
+        "x1": 0.91,
+        "y1": 0.79
+      },
+      "dishes": [
+        {
+          "name": "焼き鮭",
+          "x": 0.38,
+          "y": 0.62,
+          "note": "皮目こんがり"
+        },
+        {
+          "name": "白ごはん",
+          "x": 0.2,
+          "y": 0.72,
+          "note": "レタス敷き"
+        },
+        {
+          "name": "卵焼き",
+          "x": 0.62,
+          "y": 0.6
+        },
+        {
+          "name": "ブロッコリーサラダ",
+          "x": 0.66,
+          "y": 0.38,
+          "note": "豆と和えて"
+        },
+        {
+          "name": "にんじんのナムル",
+          "x": 0.76,
+          "y": 0.46,
+          "note": "細切り"
+        },
+        {
+          "name": "ウインナー",
+          "x": 0.75,
+          "y": 0.57
+        }
+      ],
+      "main": "fish",
+      "tone": "colorful",
+      "box": "1段・プラ容器",
+      "highlights": [
+        "鮭のオレンジが主役で食欲をそそる",
+        "レタスの緑でごはんと仕切りも兼ねる",
+        "ふっくら卵焼きの黄色",
+        "にんじんとブロッコリーで彩りよし"
+      ],
+      "prep": {
+        "night": [
+          "ブロッコリーサラダ",
+          "にんじんのナムル"
+        ],
+        "morning": [
+          "焼き鮭",
+          "卵焼き",
+          "ウインナー"
+        ],
+        "stock": [
+          {
+            "name": "にんじんのナムル",
+            "keep": "冷蔵2日"
+          },
+          {
+            "name": "ブロッコリーサラダ",
+            "keep": "冷蔵2日"
+          }
+        ],
+        "tip": "鮭は朝グリルで焼くだけ。副菜は前の晩に作ってカップに入れ、朝は詰めるだけにすると楽です。"
+      }
+    },
+    "variant": {
+      "format": "carousel",
+      "hashtag_count": 3,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker"
+    },
+    "variant_planned": {
+      "format": "reel",
+      "hashtag_count": 3,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker"
+    },
+    "caption": "焼き鮭弁当\n☆焼き鮭\n☆白ごはん\n☆卵焼き\n☆ブロッコリーサラダ\n☆にんじんのナムル\n☆ウインナー\n\n鮭のオレンジが映える焼き鮭弁当だよ🐟 レタスでごはんと仕切って彩りよく詰めました。今日も在宅おつかれさま\n\n#在宅だんな弁当\n#わっぱ弁当\n#焼き鮭弁当",
+    "image_urls": [
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261201-002204-1ApaO7bQ-1.jpg",
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261201-002204-1ApaO7bQ-2.jpg"
+    ],
+    "error": null,
+    "issue_number": 10,
+    "status": "draft"
+  },
+  {
+    "drive_file_id": "1_UPq5NF-Wi_hzXDMKy283KE2GoNWiJmi",
+    "drive_name": "IMG_1828.HEIC",
+    "drive_created": "2026-11-30T13:41:01.080Z",
+    "attempts": 1,
+    "drive_description": null,
+    "memo": "",
+    "title": "エビチリ風肉団子弁当",
+    "analysis": {
+      "is_bento": true,
+      "title": "エビチリ風肉団子弁当",
+      "bento_bbox": {
+        "x0": 0.17,
+        "y0": 0.2,
+        "x1": 0.8,
+        "y1": 0.84
+      },
+      "dishes": [
+        {
+          "name": "チリソース団子",
+          "note": "パセリ散らし",
+          "x": 0.48,
+          "y": 0.43
+        },
+        {
+          "name": "白ご飯",
+          "x": 0.66,
+          "y": 0.3
+        },
+        {
+          "name": "レタス",
+          "x": 0.43,
+          "y": 0.3
+        },
+        {
+          "name": "卵焼き",
+          "x": 0.33,
+          "y": 0.55
+        },
+        {
+          "name": "ひじき煮",
+          "x": 0.66,
+          "y": 0.6
+        },
+        {
+          "name": "しらすほうれん草",
+          "x": 0.5,
+          "y": 0.6
+        },
+        {
+          "name": "ツナマカロニ",
+          "x": 0.5,
+          "y": 0.72
+        },
+        {
+          "name": "チーズソーセージ",
+          "x": 0.28,
+          "y": 0.7
+        }
+      ],
+      "main": "meat",
+      "tone": "other",
+      "box": "1段（オレンジの樹脂製弁当箱）",
+      "highlights": [
+        "赤いチリソースとレタスの緑の対比",
+        "ふんわり厚焼き卵",
+        "ひじき煮やしらすなど副菜が充実"
+      ],
+      "prep": {
+        "night": [
+          "ひじき煮",
+          "ツナマカロニ"
+        ],
+        "morning": [
+          "チリソース団子",
+          "卵焼き",
+          "チーズソーセージ",
+          "しらすほうれん草"
+        ],
+        "stock": [
+          {
+            "name": "ひじき煮",
+            "keep": "冷蔵3日"
+          },
+          {
+            "name": "チリソース団子",
+            "keep": "冷凍2週間"
+          }
+        ],
+        "tip": "ひじき煮は常備菜を活用し、朝は団子をレンジで温めてソースをからめるだけにすると時短になります。"
+      }
+    },
+    "variant": {
+      "format": "carousel",
+      "hashtag_count": 3,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker"
+    },
+    "variant_planned": {
+      "format": "reel",
+      "hashtag_count": 3,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker"
+    },
+    "caption": "エビチリ風肉団子弁当\n☆チリソース団子\n☆白ご飯\n☆レタス\n☆卵焼き\n☆ひじき煮\n☆しらすほうれん草\n☆ツナマカロニ\n☆チーズソーセージ\n\nチリソース団子の赤とレタスの緑がきれいにおさまったよ。今日も在宅おつかれさま、副菜もしっかり食べてね🍱\n\n#在宅だんな弁当\n#わっぱ弁当\n#肉団子弁当",
+    "image_urls": [
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261201-002227-1_UPq5NF-1.jpg",
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261201-002227-1_UPq5NF-2.jpg"
+    ],
+    "error": null,
+    "issue_number": 11,
+    "status": "draft"
   }
 ]
