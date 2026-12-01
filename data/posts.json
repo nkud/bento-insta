@@ -242,8 +242,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 41.6,
-      "collected_at": "2026-11-30T10:19:08.395622+09:00"
+      "age_hours": 73.3,
+      "collected_at": "2026-12-01T18:01:25.362567+09:00"
     },
     "snapshots": {
       "24": {
@@ -258,6 +258,19 @@
         "profile_visits": 0,
         "age_hours": 41.6,
         "collected_at": "2026-11-30T10:19:08.395622+09:00"
+      },
+      "72": {
+        "likes": 0,
+        "comments": 0,
+        "saved": 0,
+        "shares": 0,
+        "reach": 1,
+        "views": 1,
+        "total_interactions": 0,
+        "follows": 0,
+        "profile_visits": 0,
+        "age_hours": 73.3,
+        "collected_at": "2026-12-01T18:01:25.362567+09:00"
       }
     }
   },
@@ -376,8 +389,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 120.6,
-      "collected_at": "2026-11-30T10:19:08.395622+09:00"
+      "age_hours": 152.3,
+      "collected_at": "2026-12-01T18:01:25.362567+09:00"
     },
     "snapshots": {
       "24": {
@@ -525,8 +538,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 58.3,
-      "collected_at": "2026-11-30T10:19:08.395622+09:00"
+      "age_hours": 90.0,
+      "collected_at": "2026-12-01T18:01:25.362567+09:00"
     },
     "snapshots": {
       "24": {
@@ -541,6 +554,19 @@
         "profile_visits": 0,
         "age_hours": 33.6,
         "collected_at": "2026-11-29T09:34:39.065304+09:00"
+      },
+      "72": {
+        "likes": 0,
+        "comments": 0,
+        "saved": 0,
+        "shares": 0,
+        "reach": 1,
+        "views": 1,
+        "total_interactions": 0,
+        "follows": 0,
+        "profile_visits": 0,
+        "age_hours": 90.0,
+        "collected_at": "2026-12-01T18:01:25.362567+09:00"
       }
     }
   },
@@ -670,8 +696,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 91.9,
-      "collected_at": "2026-11-30T10:19:08.395622+09:00"
+      "age_hours": 123.6,
+      "collected_at": "2026-12-01T18:01:25.362567+09:00"
     },
     "snapshots": {
       "24": {
@@ -824,8 +850,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 140.6,
-      "collected_at": "2026-11-30T10:19:08.395622+09:00"
+      "age_hours": 172.3,
+      "collected_at": "2026-12-01T18:01:25.362567+09:00"
     },
     "snapshots": {
       "24": {
@@ -849,6 +875,19 @@
         "total_interactions": 0,
         "age_hours": 93.2,
         "collected_at": "2026-11-28T10:57:21.797047+09:00"
+      },
+      "168": {
+        "likes": 0,
+        "comments": 0,
+        "saved": 0,
+        "shares": 0,
+        "reach": 1,
+        "views": 4,
+        "total_interactions": 0,
+        "follows": 0,
+        "profile_visits": 0,
+        "age_hours": 172.3,
+        "collected_at": "2026-12-01T18:01:25.362567+09:00"
       }
     }
   },
@@ -976,7 +1015,35 @@
       "#生姜焼き弁当",
       "#お弁当記録"
     ],
-    "followers_at_post": 1
+    "followers_at_post": 1,
+    "metrics": {
+      "likes": 0,
+      "comments": 0,
+      "saved": 0,
+      "shares": 0,
+      "reach": 0,
+      "views": 0,
+      "total_interactions": 0,
+      "follows": 0,
+      "profile_visits": 0,
+      "age_hours": 30.0,
+      "collected_at": "2026-12-01T18:01:25.362567+09:00"
+    },
+    "snapshots": {
+      "24": {
+        "likes": 0,
+        "comments": 0,
+        "saved": 0,
+        "shares": 0,
+        "reach": 0,
+        "views": 0,
+        "total_interactions": 0,
+        "follows": 0,
+        "profile_visits": 0,
+        "age_hours": 30.0,
+        "collected_at": "2026-12-01T18:01:25.362567+09:00"
+      }
+    }
   },
   {
     "drive_file_id": "1VwldcT3QNKhcJsY2F_gLnHH6_xsw4dnS",
@@ -1209,7 +1276,21 @@
       "#わっぱ弁当",
       "#焼き鮭弁当"
     ],
-    "followers_at_post": 1
+    "followers_at_post": 1,
+    "metrics": {
+      "likes": 0,
+      "comments": 0,
+      "saved": 0,
+      "shares": 0,
+      "reach": 0,
+      "views": 0,
+      "total_interactions": 0,
+      "follows": 0,
+      "profile_visits": 0,
+      "age_hours": 0.0,
+      "collected_at": "2026-12-01T18:01:25.362567+09:00"
+    },
+    "snapshots": {}
   },
   {
     "drive_file_id": "1_UPq5NF-Wi_hzXDMKy283KE2GoNWiJmi",

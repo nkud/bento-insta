@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-11-30T10:19:15.121593+09:00",
-  "n_posts": 3,
+  "updated_at": "2026-12-01T18:01:42.646389+09:00",
+  "n_posts": 5,
   "learning_active": false,
   "experiments": {
     "format": {
@@ -43,8 +43,8 @@
           "p_best": 0.497
         },
         "5": {
-          "n": 0,
-          "reach": 0.0,
+          "n": 1,
+          "reach": 1.0,
           "actions": 0.0,
           "rate": 0.25,
           "lo": 0.0,
@@ -59,21 +59,21 @@
       "why": "順番待ち（同時に試すのは2つまで）",
       "arms": {
         "kakko": {
-          "n": 0,
-          "reach": 0.0,
+          "n": 1,
+          "reach": 1.0,
           "actions": 0.0,
           "rate": 0.25,
           "lo": 0.0,
-          "hi": 0.93,
+          "hi": 0.92,
           "p_best": 0.329
         },
         "plain": {
-          "n": 3,
-          "reach": 2.0,
+          "n": 4,
+          "reach": 3.0,
           "actions": 0.0,
           "rate": 0.25,
           "lo": 0.0,
-          "hi": 1.01,
+          "hi": 1.0,
           "p_best": 0.332
         },
         "date": {
@@ -93,12 +93,12 @@
       "why": "順番待ち（同時に試すのは2つまで）",
       "arms": {
         "short": {
-          "n": 0,
-          "reach": 0.0,
+          "n": 1,
+          "reach": 1.0,
           "actions": 0.0,
           "rate": 0.25,
           "lo": 0.0,
-          "hi": 0.93,
+          "hi": 0.92,
           "p_best": 0.497
         },
         "long": {
@@ -108,7 +108,7 @@
           "rate": 0.25,
           "lo": 0.0,
           "hi": 1.01,
-          "p_best": 0.502
+          "p_best": 0.503
         }
       }
     },
@@ -127,12 +127,12 @@
           "p_best": 0.497
         },
         "thin": {
-          "n": 1,
-          "reach": 1.0,
+          "n": 3,
+          "reach": 3.0,
           "actions": 0.0,
           "rate": 0.25,
           "lo": 0.0,
-          "hi": 1.01,
+          "hi": 1.0,
           "p_best": 0.502
         }
       }
@@ -142,50 +142,60 @@
   "groups": {
     "title_style": {
       "plain": {
-        "n": 3,
+        "n": 4,
+        "mean": 0.0,
+        "likes_mean": 0.0
+      },
+      "kakko": {
+        "n": 1,
         "mean": 0.0,
         "likes_mean": 0.0
       }
     },
     "pen": {
-      "marker": {
-        "n": 2,
+      "thin": {
+        "n": 3,
         "mean": 0.0,
         "likes_mean": 0.0
       },
-      "thin": {
-        "n": 1,
+      "marker": {
+        "n": 2,
         "mean": 0.0,
         "likes_mean": 0.0
       }
     },
     "caption_length": {
       "long": {
-        "n": 2,
+        "n": 3,
         "mean": 0.0,
         "likes_mean": 0.0
       },
       "short": {
-        "n": 1,
+        "n": 2,
         "mean": 0.0,
         "likes_mean": 0.0
       }
     },
     "hashtag_count": {
-      "3": {
-        "n": 1,
+      "5": {
+        "n": 4,
         "mean": 0.0,
         "likes_mean": 0.0
       },
-      "5": {
-        "n": 2,
+      "3": {
+        "n": 1,
         "mean": 0.0,
         "likes_mean": 0.0
       }
     },
     "main": {
+      "fish": {
+        "n": 1,
+        "mean": 0.0,
+        "likes_mean": 0.0
+      },
       "meat": {
-        "n": 2,
+        "n": 3,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -197,7 +207,7 @@
     },
     "tone": {
       "brown": {
-        "n": 2,
+        "n": 4,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -208,18 +218,23 @@
       }
     },
     "dish_count": {
-      "4〜5品": {
-        "n": 1,
+      "6品以上": {
+        "n": 4,
         "mean": 0.0,
         "likes_mean": 0.0
       },
-      "6品以上": {
-        "n": 2,
+      "4〜5品": {
+        "n": 1,
         "mean": 0.0,
         "likes_mean": 0.0
       }
     },
     "weekday": {
+      "土": {
+        "n": 2,
+        "mean": 0.0,
+        "likes_mean": 0.0
+      },
       "水": {
         "n": 1,
         "mean": 0.0,
@@ -237,12 +252,17 @@
       }
     },
     "hour": {
+      "夕方 14-17時": {
+        "n": 2,
+        "mean": 0.0,
+        "likes_mean": 0.0
+      },
       "朝 5-9時": {
         "n": 1,
         "mean": 0.0,
         "likes_mean": 0.0
       },
-      "夕方 14-17時": {
+      "深夜 22-4時": {
         "n": 1,
         "mean": 0.0,
         "likes_mean": 0.0
@@ -257,13 +277,13 @@
   "hashtags": [
     {
       "tag": "#在宅だんな弁当",
-      "n": 3,
+      "n": 5,
       "mean": 0.0,
       "lift": 0.0
     },
     {
       "tag": "#わっぱ弁当",
-      "n": 3,
+      "n": 5,
       "mean": 0.0,
       "lift": 0.0
     }
