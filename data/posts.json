@@ -1206,10 +1206,10 @@
     "attempts": 1,
     "drive_description": null,
     "memo": "",
-    "title": "エビチリ風肉団子弁当",
+    "title": "エビマヨ弁当",
     "analysis": {
       "is_bento": true,
-      "title": "エビチリ風肉団子弁当",
+      "title": "エビマヨ弁当",
       "bento_bbox": {
         "x0": 0.17,
         "y0": 0.2,
@@ -1218,7 +1218,7 @@
       },
       "dishes": [
         {
-          "name": "チリソース団子",
+          "name": "エビマヨ",
           "note": "パセリ散らし",
           "x": 0.48,
           "y": 0.43
@@ -1307,8 +1307,8 @@
     },
     "caption": "エビチリ風肉団子弁当\n☆チリソース団子\n☆白ご飯\n☆レタス\n☆卵焼き\n☆ひじき煮\n☆しらすほうれん草\n☆ツナマカロニ\n☆チーズソーセージ\n\nチリソース団子の赤とレタスの緑がきれいにおさまったよ。今日も在宅おつかれさま、副菜もしっかり食べてね🍱\n\n#在宅だんな弁当\n#わっぱ弁当\n#肉団子弁当",
     "image_urls": [
-      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261201-002227-1_UPq5NF-1.jpg",
-      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261201-002227-1_UPq5NF-2.jpg"
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261201-093403-1_UPq5NF-1.jpg",
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261201-093403-1_UPq5NF-2.jpg"
     ],
     "error": null,
     "issue_number": 11,
