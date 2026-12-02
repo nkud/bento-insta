@@ -1407,5 +1407,114 @@
     "issue_number": 11,
     "status": "scheduled",
     "scheduled_at": "2026-12-03T12:00:00+09:00"
+  },
+  {
+    "drive_file_id": "1Amd2mjJlTOzQmeWGkp3fobahe58V_Sff",
+    "drive_name": "IMG_1832.HEIC",
+    "drive_created": "2026-12-02T03:59:14.307Z",
+    "attempts": 1,
+    "drive_description": null,
+    "memo": "",
+    "title": "豚の生姜焼き弁当",
+    "analysis": {
+      "is_bento": true,
+      "title": "豚の生姜焼き弁当",
+      "bento_bbox": {
+        "x0": 0.19,
+        "y0": 0.17,
+        "x1": 0.85,
+        "y1": 0.83
+      },
+      "dishes": [
+        {
+          "name": "豚の生姜焼き",
+          "note": "玉ねぎ入り・ごま",
+          "x": 0.52,
+          "y": 0.28
+        },
+        {
+          "name": "焼き鮭",
+          "note": "皮目パリッ",
+          "x": 0.5,
+          "y": 0.67
+        },
+        {
+          "name": "だし巻き卵",
+          "x": 0.29,
+          "y": 0.55
+        },
+        {
+          "name": "マカロニサラダ",
+          "note": "ツナ入り",
+          "x": 0.35,
+          "y": 0.74
+        },
+        {
+          "name": "小松菜のしらす和え",
+          "x": 0.68,
+          "y": 0.57
+        },
+        {
+          "name": "タコさんウインナー",
+          "x": 0.67,
+          "y": 0.7
+        }
+      ],
+      "main": "meat",
+      "tone": "brown",
+      "box": "曲げわっぱ風の木目小判型1段",
+      "highlights": [
+        "ごはんの上にのせた生姜焼きのボリューム感",
+        "皮目がパリッとした焼き鮭",
+        "ふんわり断面のだし巻き卵",
+        "小松菜の緑で彩りアクセント"
+      ],
+      "prep": {
+        "night": [
+          "豚の生姜焼き（タレに漬けておく）",
+          "小松菜のしらす和え",
+          "マカロニサラダ"
+        ],
+        "morning": [
+          "豚の生姜焼きを焼く",
+          "焼き鮭",
+          "だし巻き卵",
+          "ウインナー"
+        ],
+        "stock": [
+          {
+            "name": "マカロニサラダ",
+            "keep": "冷蔵2日"
+          },
+          {
+            "name": "小松菜のしらす和え",
+            "keep": "冷蔵2日"
+          }
+        ],
+        "tip": "生姜焼きは前夜にタレ漬けしておけば朝は焼くだけ。おかずは冷ましてから詰めると傷みにくいです。"
+      }
+    },
+    "variant": {
+      "format": "carousel",
+      "hashtag_count": 5,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker"
+    },
+    "variant_planned": {
+      "format": "carousel",
+      "hashtag_count": 5,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker"
+    },
+    "caption": "豚の生姜焼き弁当\n☆豚の生姜焼き\n☆焼き鮭\n☆だし巻き卵\n☆マカロニサラダ\n☆小松菜のしらす和え\n☆タコさんウインナー\n\n今日も在宅おつかれさま！ごはんにドンとのせた生姜焼きと、パリッと焼き鮭で午後もがんばってね😊\n\n#在宅だんな弁当\n#わっぱ弁当\n#豚の生姜焼き\n#だし巻き卵\n#焼き鮭",
+    "image_urls": [
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261202-132533-1Amd2mjJ-1.jpg",
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261202-132533-1Amd2mjJ-2.jpg"
+    ],
+    "error": null,
+    "issue_number": 12,
+    "status": "draft"
   }
 ]
