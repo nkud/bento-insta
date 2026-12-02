@@ -1154,8 +1154,20 @@
     ],
     "error": null,
     "issue_number": 9,
-    "status": "scheduled",
-    "scheduled_at": "2026-12-02T18:00:00+09:00"
+    "status": "posted",
+    "scheduled_at": null,
+    "scheduled_for": "2026-12-02T18:00:00+09:00",
+    "delay_min": 0.6,
+    "ig_media_id": "18136379011870920",
+    "permalink": "https://www.instagram.com/p/DgcLtILkSFm/",
+    "posted_at": "2026-12-02T18:00:35.445026+09:00",
+    "caption_edited": false,
+    "hashtags": [
+      "#在宅だんな弁当",
+      "#わっぱ弁当",
+      "#豚の焼肉弁当"
+    ],
+    "followers_at_post": 1
   },
   {
     "drive_file_id": "1ApaO7bQmAT8IG3MGH4O1ljSk9TgQmmS0",
