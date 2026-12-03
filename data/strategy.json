@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-03T00:37:07.920409+09:00",
-  "n_posts": 5,
+  "updated_at": "2026-12-04T05:11:14.070335+09:00",
+  "n_posts": 6,
   "learning_active": false,
   "experiments": {
     "format": {
@@ -68,7 +68,7 @@
           "p_best": 0.329
         },
         "plain": {
-          "n": 4,
+          "n": 5,
           "reach": 3.0,
           "actions": 0.0,
           "rate": 0.25,
@@ -127,7 +127,7 @@
           "p_best": 0.497
         },
         "thin": {
-          "n": 3,
+          "n": 4,
           "reach": 3.0,
           "actions": 0.0,
           "rate": 0.25,
@@ -142,7 +142,7 @@
   "groups": {
     "title_style": {
       "plain": {
-        "n": 4,
+        "n": 5,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -154,7 +154,7 @@
     },
     "pen": {
       "thin": {
-        "n": 3,
+        "n": 4,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -166,7 +166,7 @@
     },
     "caption_length": {
       "long": {
-        "n": 3,
+        "n": 4,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -183,7 +183,7 @@
         "likes_mean": 0.0
       },
       "3": {
-        "n": 1,
+        "n": 2,
         "mean": 0.0,
         "likes_mean": 0.0
       }
@@ -195,7 +195,7 @@
         "likes_mean": 0.0
       },
       "meat": {
-        "n": 3,
+        "n": 4,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -207,7 +207,7 @@
     },
     "tone": {
       "brown": {
-        "n": 4,
+        "n": 5,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -219,7 +219,7 @@
     },
     "dish_count": {
       "6品以上": {
-        "n": 4,
+        "n": 5,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -249,6 +249,11 @@
         "n": 1,
         "mean": 0.0,
         "likes_mean": 0.0
+      },
+      "月": {
+        "n": 1,
+        "mean": 0.0,
+        "likes_mean": 0.0
       }
     },
     "hour": {
@@ -268,7 +273,7 @@
         "likes_mean": 0.0
       },
       "昼 10-13時": {
-        "n": 1,
+        "n": 2,
         "mean": 0.0,
         "likes_mean": 0.0
       }
@@ -277,13 +282,13 @@
   "hashtags": [
     {
       "tag": "#在宅だんな弁当",
-      "n": 5,
+      "n": 6,
       "mean": 0.0,
       "lift": 0.0
     },
     {
       "tag": "#わっぱ弁当",
-      "n": 5,
+      "n": 6,
       "mean": 0.0,
       "lift": 0.0
     }
