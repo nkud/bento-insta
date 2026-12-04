@@ -1,0 +1,69 @@
+[
+  {
+    "date": "2026-11-27",
+    "reach": 0,
+    "views": 0,
+    "profile_views": 0,
+    "accounts_engaged": 0,
+    "profile_links_taps": 0,
+    "followers": null
+  },
+  {
+    "date": "2026-11-28",
+    "reach": 0,
+    "views": 0,
+    "profile_views": 0,
+    "accounts_engaged": 0,
+    "profile_links_taps": 0,
+    "followers": null
+  },
+  {
+    "date": "2026-11-29",
+    "reach": 1,
+    "reach_non_follower": 1,
+    "views": 2,
+    "views_non_follower": 2,
+    "profile_views": 1,
+    "accounts_engaged": 0,
+    "profile_links_taps": 0,
+    "followers": null
+  },
+  {
+    "date": "2026-11-30",
+    "reach": 0,
+    "views": 0,
+    "profile_views": 0,
+    "accounts_engaged": 0,
+    "profile_links_taps": 0,
+    "followers": null
+  },
+  {
+    "date": "2026-12-01",
+    "reach": 0,
+    "views": 0,
+    "profile_views": 0,
+    "accounts_engaged": 0,
+    "profile_links_taps": 0,
+    "followers": null
+  },
+  {
+    "date": "2026-12-02",
+    "reach": 0,
+    "views": 0,
+    "profile_views": 0,
+    "accounts_engaged": 0,
+    "profile_links_taps": 0,
+    "followers": null
+  },
+  {
+    "date": "2026-12-03",
+    "reach": 1,
+    "reach_non_follower": 1,
+    "views": 2,
+    "views_non_follower": 2,
+    "profile_views": 1,
+    "accounts_engaged": 0,
+    "profile_links_taps": 0,
+    "followers": 1
+  }
+]
