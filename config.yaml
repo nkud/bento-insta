@@ -66,6 +66,13 @@ experiment:
   # 同時に試すのは2つまで。order の順に試行し、決着したら次の軸が始まる。
   # 試行中の軸は各パターンを均等にランダムで割り当てる（勝ちに寄せない）。決着した軸は勝ちパターンを使う。
   max_active: 2
+  # 1投稿のリーチ（投稿1日後、直近5件の中央値）がこの数に届くまでは実験を止め、
+  # phase の上げ方で全投稿をそろえる。大きな変更は phase を変えて、前後の週のリーチで比べる。
+  pause_until_reach: 10
+  phase:
+    label: リール＋曲
+    since: "2026-12-04"
+    variant: {format: reel}
   order: [format, hashtag_count, title_style, caption_length, pen]
   dimensions:
     format: [carousel, reel]                # 写真2枚のカルーセル / 動画のリール（新しい人に届きやすい）

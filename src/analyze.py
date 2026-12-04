@@ -269,6 +269,7 @@ def main():
     strategy = {
         "updated_at": now.isoformat(), "n_posts": len(views), "learning_active": active,
         "experiments": ev["experiments"], "prior_rate": ev["prior_rate"],
+        "paused": ev.get("paused", False), "recent_median_reach": ev.get("recent_median_reach"),
         "groups": groups, "hashtags": tags[:40], "insights": ins,
     }
     save_json(STRATEGY_FILE, strategy)

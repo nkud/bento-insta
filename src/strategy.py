@@ -31,6 +31,17 @@ def choose_variant(cfg: dict, strategy: dict, rng: random.Random | None = None,
     active_dims = [d for d in order if (states.get(d) or {}).get("status") == "active"]
     if not states:                                   # 初回（まだ評価がない）は先頭から2つを試行中に
         active_dims = [d for d in order if d in exp["dimensions"]][:n_active]
+    if strategy.get("paused"):
+        # 実験を止めているあいだは、いまの「段階」の上げ方で全部そろえる（前後で比べるため）
+        phase = (exp.get("phase") or {}).get("variant") or {}
+        out = {}
+        for dim, options in exp["dimensions"].items():
+            st = states.get(dim) or {}
+            if st.get("status") == "decided" and st.get("winner") is not None:
+                out[dim] = next((o for o in options if str(o) == str(st["winner"])), options[0])
+            else:
+                out[dim] = phase.get(dim, defaults.get(dim, options[0]))
+        return out
     variant = {}
     for dim, options in exp["dimensions"].items():
         st = states.get(dim) or {}

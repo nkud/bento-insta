@@ -5,10 +5,11 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from common import ACCOUNT_FILE, POSTS_FILE, load_config, load_json, now_jst, save_json  # noqa: E402
+from common import ACCOUNT_FILE, DATA, POSTS_FILE, load_config, load_json, now_jst, save_json  # noqa: E402
 from instagram import IG  # noqa: E402
 import datetime as dt  # noqa: E402
 
+DAILY_FILE = DATA / "account_daily.json"   # アカウント全体の日ごとの数字
 CHECKPOINTS = (24, 72, 168)    # 1日後・3日後・7日後のスナップショットを残す
 STOP_AFTER_DAYS = 45           # これより古い投稿は更新しない
 
@@ -25,6 +26,22 @@ def main():
                  "media_count": acc.get("media_count")})
     save_json(ACCOUNT_FILE, hist[-400:])
     print(f"@{acc.get('username')} フォロワー {acc.get('followers_count')}")
+
+    # アカウント全体：直近7日分を毎回取り直す（集計の時刻がずれても抜けないように）
+    daily = {r["date"]: r for r in load_json(DAILY_FILE, [])}
+    for i in range(1, 8):
+        day = (now - dt.timedelta(days=i)).date()
+        try:
+            v = ig.account_day(day)
+        except Exception as e:  # noqa: BLE001
+            print(f"アカウントの数字を取れませんでした {day}: {e}")
+            continue
+        errs = v.pop("_errors", None)
+        if errs and i == 1:
+            print("取れなかった指標: " + "; ".join(f"{k}: {m}" for k, m in errs.items()))
+        daily[day.isoformat()] = {"date": day.isoformat(), **v, "followers": acc.get("followers_count") if i == 1
+                                  else (daily.get(day.isoformat()) or {}).get("followers")}
+    save_json(DAILY_FILE, [daily[k] for k in sorted(daily)][-400:])
 
     for p in posts:
         if p.get("status") != "posted":

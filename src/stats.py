@@ -123,4 +123,19 @@ def evaluate(posts: list, cfg: dict, old: dict | None = None) -> dict:
         else:
             out[dim] = {"status": "waiting", "winner": None, "why": "順番待ち（同時に試すのは2つまで）",
                         "arms": arms}
-    return {"experiments": out, "prior_rate": round(prior_rate * 100, 2), "n_posts": len(views)}
+    # 届いている量が少なすぎるあいだは、パターンを比べても差は出ないので実験を止める
+    pause_at = exp.get("pause_until_reach")
+    recent = sorted((p for p in posts if p.get("status") == "posted" and not p.get("ig_missing")
+                     and isinstance(((p.get("snapshots") or {}).get("24") or {}).get("reach"), (int, float))),
+                    key=lambda p: p.get("posted_at") or "")[-5:]
+    reaches = sorted(p["snapshots"]["24"]["reach"] for p in recent)
+    median = reaches[len(reaches) // 2] if reaches else None
+    paused = bool(pause_at) and (median is None or median < pause_at)
+    if paused:
+        why = (f"1投稿のリーチ（投稿1日後、直近{len(reaches)}件の中央値）が {median} で、{pause_at} に届くまで実験は止めています。"
+               if reaches else f"1投稿のリーチが {pause_at} に届くまで実験は止めています。")
+        for e in out.values():
+            if e["status"] != "decided":
+                e.update({"status": "paused", "why": why})
+    return {"experiments": out, "prior_rate": round(prior_rate * 100, 2), "n_posts": len(views),
+            "paused": paused, "recent_median_reach": median}

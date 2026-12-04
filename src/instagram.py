@@ -115,5 +115,33 @@ class IG:
                 print(f"インサイト取得できず {media_id}: " + "; ".join(f"{k}: {v}" for k, v in errs.items()))
             return out
 
+    def account_day(self, day) -> dict:
+        """アカウント全体のその日の数字（日本時間の1日）。取れない指標は入れない。
+
+        reach / views はフォロワーかどうかの内訳つき（follow_type）。"""
+        import datetime as dt
+        start = dt.datetime(day.year, day.month, day.day, tzinfo=dt.timezone(dt.timedelta(hours=9)))
+        since, until = int(start.timestamp()), int((start + dt.timedelta(days=1)).timestamp())
+        out = {}
+        specs = [("reach", "follow_type"), ("views", "follow_type"), ("profile_views", None),
+                 ("accounts_engaged", None), ("follows_and_unfollows", "follow_type"), ("profile_links_taps", None)]
+        for metric, bd in specs:
+            params = {"metric": metric, "period": "day", "metric_type": "total_value", "since": since, "until": until}
+            if bd:
+                params["breakdown"] = bd
+            try:
+                d = self.get(f"{self.user_id}/insights", **params).get("data", [])
+            except RuntimeError as e:
+                out.setdefault("_errors", {})[metric] = str(e)[:160]
+                continue
+            for row in d:
+                tv = row.get("total_value") or {}
+                out[metric] = tv.get("value")
+                for b in tv.get("breakdowns") or []:
+                    for r in b.get("results") or []:
+                        key = "_".join(r.get("dimension_values") or []).lower()
+                        out[f"{metric}_{key}"] = r.get("value")
+        return out
+
     def account(self) -> dict:
         return self.get(self.user_id, fields="username,followers_count,media_count")
