@@ -61,6 +61,21 @@ def _norm_tag(t: str) -> str:
     return t if t.startswith("#") else "#" + t
 
 
+# 画像の作業やシステムの説明がキャプションに混ざるのを防ぐ（読者には意味がない）
+_META = re.compile(r"[^。！!？?\n]*(2枚目|２枚目|1枚目|１枚目|手書き|画像では|画像の|タイトルは|（）|\(\)|の説明は入れず|を外して|に直し|作り直し)[^。！!？?\n]*[。！!？?]?")
+
+
+def strip_meta(text: str) -> str:
+    """キャプション本文から「2枚目の手書きは〜にしたよ」のような作業の説明文を取り除く。"""
+    out = []
+    for line in text.split("\n"):
+        if line.startswith("☆") or line.startswith("#"):
+            out.append(line)
+            continue
+        out.append(re.sub(r"\s{2,}", " ", _META.sub("", line)).strip())
+    return "\n".join(out)
+
+
 def build(analysis: dict, memo: str, variant: dict, strategy: dict, cfg: dict) -> str:
     cap = cfg["caption"]
     n_tags = min(int(variant.get("hashtag_count", 5)), 5)
@@ -87,7 +102,7 @@ def build(analysis: dict, memo: str, variant: dict, strategy: dict, cfg: dict) -
 
     lines = [analysis["title"]]
     lines += [f"☆{d['name']}" for d in analysis["dishes"]]
-    lines += ["", out["comment"].strip()]
+    lines += ["", strip_meta(out["comment"].strip())]
     if cap.get("signature"):
         lines += ["", cap["signature"]]
     lines += ["", "\n".join(tags)]

@@ -258,6 +258,7 @@ def publish(rec: dict, cfg: dict) -> None:
         rec["delay_min"] = round((posted - dt.datetime.fromisoformat(rec["scheduled_at"])).total_seconds() / 60, 1)
     rec.update({"status": "posted", "ig_media_id": info["id"], "permalink": info.get("permalink"),
                 "posted_at": posted.isoformat(), "caption_edited": text != rec["caption"],
+                "caption_posted": text,
                 "caption": text, "hashtags": caption.hashtags_of(text), "scheduled_at": None})
     try:
         rec["followers_at_post"] = ig.account().get("followers_count")

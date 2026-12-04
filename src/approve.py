@@ -18,6 +18,7 @@ import traceback
 import unicodedata
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import caption  # noqa: E402
 import github_api as gh  # noqa: E402
 import post  # noqa: E402
 import strategy as strat  # noqa: E402
@@ -107,6 +108,7 @@ PROMPT = """お弁当の Instagram 投稿の「下書き」に、家族がコメ
 - 「2枚目」「画像」「文字」についての指示（おかず名の訂正、お弁当名の変更、かっこ書きを消す、文字の場所を上にする、日付を消す、太さ）→ edit_image。
   dish_edits は番号で指定し、頼まれていないおかずは入れない。「全部の（）を消して」なら補足のある全部のおかずに note=""
 - お弁当名やおかず名の訂正は、画像（edit_image）とキャプション（new_caption）の両方に反映する
+- new_caption は Instagram の読者が読む文章。「2枚目の手書きは〜にしたよ」「（）を外したよ」のような、直した作業の説明は絶対に書かない。頼まれていない部分は元の文のまま
 - 写真の読み取り自体が大きく間違っていて、おかずの数や位置から直す必要があるときだけ → redo
 - 「リールで」「動画で」「カルーセルで」「写真で」など投稿形式の指示 → format に入れる（投稿や予約の指示も一緒なら action はそちら、無ければ none）
 - 「やめる」「出さない」「ボツ」→ skip
@@ -289,7 +291,7 @@ def handle(number: int, fallback_text: str = "", decision: dict | None = None) -
             gh.comment(number, "🎬 リール（動画）で出すようにしました。" if rec["variant"].get("format") == "reel"
                        else "🖼 写真2枚のカルーセルで出すようにしました。")
         # キャプションの修正（投稿・予約と同時でもよい）
-        new_cap = (decision.get("new_caption") or "").strip()
+        new_cap = caption.strip_meta((decision.get("new_caption") or "").strip())
         if new_cap and new_cap != current.strip() and action != "redo":
             body = post.replace_caption(body, new_cap)
             gh.update_issue(number, body=body)
