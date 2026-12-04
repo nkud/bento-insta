@@ -103,29 +103,113 @@ TOOL = {
                               "description": "次に作ると伸びそうなお弁当・撮り方のアイデア 2〜4個"},
             "best_posting_hours": {"type": "array", "items": {"type": "integer"},
                                    "description": "データ上よさそうな投稿時刻（JST, 3〜6個）。根拠が弱ければ空"},
+            "vs_last_week": {"type": "string", "description": "先週と比べてどう変わったか1〜2文（数字つき）。比べられなければその旨"},
+            "last_actions_review": {"type": "string",
+                                    "description": "前回の『今週やること』がどうなったか1〜2文。前回がなければ空"},
+            "actions": {"type": "array", "description": "今週やること3つ（多くても4つ）。誰がやるかつき",
+                        "items": {"type": "object", "properties": {
+                            "who": {"type": "string", "enum": ["奥さん", "Naoki", "自動"]},
+                            "what": {"type": "string", "description": "具体的な行動（1文）"},
+                            "why": {"type": "string", "description": "理由（1文、根拠の数字や調べたこと）"}},
+                            "required": ["who", "what", "why"]}},
         },
         "required": ["summary", "findings", "caption_tips", "recommended_hashtags", "avoid_hashtags",
-                     "content_ideas", "best_posting_hours"],
+                     "content_ideas", "best_posting_hours", "vs_last_week", "last_actions_review", "actions"],
     },
 }
 
 
-def llm_insights(views, groups, tags, model, ev=None) -> dict:
+def week_numbers(today) -> dict:
+    """アカウント全体の数字を、直近7日と、その前の7日で合計する。"""
+    rows = {r["date"]: r for r in load_json(DATA / "account_daily.json", [])}
+    keys = ("reach", "reach_non_follower", "reach_follower", "views", "profile_views", "accounts_engaged",
+            "follows_and_unfollows_follower_gains", "follows_and_unfollows")
+
+    def tot(days):
+        got = [rows[d] for d in days if d in rows]
+        if not got:
+            return None
+        return {k: sum((r.get(k) or 0) for r in got if isinstance(r.get(k), (int, float))) for k in keys} | {"days": len(got)}
+    this = [(today - dt.timedelta(days=i)).isoformat() for i in range(1, 8)]
+    prev = [(today - dt.timedelta(days=i)).isoformat() for i in range(8, 15)]
+    return {"this_week": tot(this), "last_week": tot(prev)}
+
+
+def llm_insights(views, groups, tags, model, ev=None, posts=None, old=None, cfg=None) -> dict:
     from llm import call_tool
-    top = sorted(views, key=lambda v: -v["score"])[:3]
-    bottom = sorted(views, key=lambda v: v["score"])[:3]
-    brief = lambda v: {"title": v["title"], "score": v["score"], "likes": v["likes"], "saved": v["saved"],
-                       "reach": v["reach"], "posted": v["posted_at"].strftime("%a %H:%M"),
-                       "caption": v["caption"][:400]}
-    payload = {"posts": len(views), "experiments": (ev or {}).get("experiments"), "groups": groups, "hashtags_top": tags[:15], "hashtags_bottom": tags[-10:],
-               "top_posts": [brief(v) for v in top], "bottom_posts": [brief(v) for v in bottom]}
-    prompt = ("お弁当の Instagram アカウントの投稿データです。スコアは (いいね+保存×2+シェア×2+コメント×3)/リーチ×100。"
-              "件数(n)が少ないグループの差は偶然の可能性が高いので、断定せず慎重に扱ってください。"
-              "experiments は統計で判定した結果です（rate=100リーチあたりの反応、lo〜hi=90%区間、p_best=一番良い確率）。"
-              "status が decided 以外の軸について、勝ち負けを断定しないでください。"
-              "数字の根拠を示しながら、次の投稿で何を変えるとよいか具体的にまとめてください。\n\n"
-              + json.dumps(payload, ensure_ascii=False, default=str))
-    return call_tool(model, TOOL, prompt, max_tokens=3000)
+    posts = posts or []
+    cfg = cfg or {}
+    base = set((cfg.get("caption") or {}).get("base_hashtags") or [])
+    recent = sorted((p for p in posts if p.get("status") == "posted" and not p.get("ig_missing")),
+                    key=lambda p: p.get("posted_at") or "")[-10:]
+    brief = [{"title": p.get("title"), "posted": (p.get("posted_at") or "")[:16],
+              "format": (p.get("variant") or {}).get("format", "carousel"),
+              "reach": (p.get("metrics") or {}).get("reach"), "views": (p.get("metrics") or {}).get("views"),
+              "likes": (p.get("metrics") or {}).get("likes"), "saved": (p.get("metrics") or {}).get("saved"),
+              "follows": (p.get("metrics") or {}).get("follows"),
+              "hashtags": p.get("hashtags"), "edited_by_human": bool(p.get("caption_edited"))} for p in recent]
+    prev = (old or {}).get("insights") or {}
+    payload = {
+        "stage": {"paused": (ev or {}).get("paused"), "recent_median_reach": (ev or {}).get("recent_median_reach"),
+                  "phase": (cfg.get("experiment") or {}).get("phase"),
+                  "pause_until_reach": (cfg.get("experiment") or {}).get("pause_until_reach")},
+        "account_weeks": week_numbers(now_jst().date()),
+        "recent_posts": brief,
+        "experiments": {d: {"status": e.get("status"), "why": e.get("why")} for d, e in ((ev or {}).get("experiments") or {}).items()},
+        "groups": groups if not (ev or {}).get("paused") else "（データが少ないので省略）",
+        "previous_actions": prev.get("actions"), "previous_summary": prev.get("summary"),
+        "always_used_hashtags": sorted(base),
+    }
+    prompt = (
+        "あなたは、共働き夫婦が運営するお弁当の Instagram アカウント（在宅勤務の旦那さんに奥さんが作る平日弁当）の運用アドバイザーです。"
+        "下のデータを読んで、今週の考察をまとめてください。\n\n"
+        "# 書き方のルール\n"
+        "- 数字の言い換えや『データ不足で何も言えない』だけの文は書かない。言えることがなければ短く、その代わり行動を具体的にする。\n"
+        "- stage.paused が true のときは、1投稿のリーチがほとんど無い段階。パターンの良し悪しではなく、"
+        "『なぜ届いていないか』と『届けるために今週やること』に集中する（リール、曲、投稿の続け方、プロフィール、"
+        "似たアカウントとの交流、共同投稿など。規約違反になる自動の いいね・フォロー は勧めない）。\n"
+        "- actions は3つ（多くても4つ）。who は 奥さん / Naoki / 自動 のどれか。奥さんの手間は1日10分以内に収める。\n"
+        "- vs_last_week は account_weeks の this_week と last_week を比べて書く（reach_non_follower＝フォロワー以外に届いた数）。\n"
+        "- last_actions_review は previous_actions がどうだったかを、データから分かる範囲で書く。\n"
+        "- recommended_hashtags には always_used_hashtags を入れない。今のお弁当に合う、具体的で使われていそうな日本語のタグを3〜6個。\n"
+        "- experiments の status が decided 以外の軸について、勝ち負けを断定しない。\n\n"
+        + json.dumps(payload, ensure_ascii=False, default=str))
+    out = call_tool(model, TOOL, prompt, max_tokens=3500)
+    out["recommended_hashtags"] = [t for t in out.get("recommended_hashtags", []) if t not in base]
+    out["generated_at"] = now_jst().isoformat()
+    return out
+
+
+STYLE_TOOL = {
+    "name": "caption_style",
+    "description": "奥さんが実際に投稿したキャプションから分かる、書き方の好み",
+    "input_schema": {"type": "object", "properties": {
+        "rules": {"type": "array", "items": {"type": "string"},
+                  "description": "次のキャプション生成で守る具体的なルール 3〜7個（長さ、語尾、絵文字、入れる・入れない内容、タグ数など）"},
+        "comment_examples": {"type": "array", "items": {"type": "string"},
+                             "description": "お手本にする本文（おかずの☆リストとタグは除いた一言部分）を実際の投稿から2〜3個そのまま"},
+    }, "required": ["rules", "comment_examples"]},
+}
+
+
+def learn_style(posts: list, model: str, old: dict) -> dict | None:
+    """生成したキャプションと、奥さんが直して実際に投稿したキャプションの違いから好みを学ぶ。"""
+    from llm import call_tool
+    pairs = [{"generated": p.get("caption", "")[:600], "posted": p.get("caption_posted", "")[:600]}
+             for p in posts if p.get("status") == "posted" and p.get("caption_posted")]
+    if len(pairs) < 3:
+        return old.get("caption_style")
+    key = str(len(pairs)) + ":" + str(sum(len(x["posted"]) for x in pairs))
+    if (old.get("caption_style") or {}).get("key") == key:
+        return old["caption_style"]                 # 新しい投稿がなければ作り直さない
+    prompt = ("お弁当の Instagram で、AI が作ったキャプション（generated）を奥さんが直して投稿しました（posted）。"
+              "直し方の傾向から、奥さんの書き方の好みをまとめてください。直していない投稿は、その書き方で良いという意味です。"
+              "2枚目の画像の説明や作業の話は書かない、というルールも必ず入れてください。\n\n"
+              + json.dumps(pairs[-12:], ensure_ascii=False))
+    out = call_tool(model, STYLE_TOOL, prompt, max_tokens=1500)
+    edited = sum(1 for p in posts if p.get("status") == "posted" and p.get("caption_edited"))
+    total = sum(1 for p in posts if p.get("status") == "posted")
+    return {**out, "key": key, "edited": edited, "total": total, "updated_at": now_jst().isoformat()}
 
 
 # ------------------------------------------------------------------ レポート
@@ -264,13 +348,19 @@ def main():
     active = any(e["status"] == "decided" for e in ev["experiments"].values())
     ins = old.get("insights")
     if views and len(views) >= 3 and not args.no_llm and (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_CODE_OAUTH_TOKEN")):
-        ins = llm_insights(views, groups, tags, cfg["claude"]["model"], ev)
+        ins = llm_insights(views, groups, tags, cfg["claude"]["model"], ev, posts=posts, old=old, cfg=cfg)
+    style = old.get("caption_style")
+    if not args.no_llm and (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_CODE_OAUTH_TOKEN")):
+        try:
+            style = learn_style(posts, cfg["claude"]["model"], old)
+        except Exception as e:  # noqa: BLE001
+            print(f"書き方の好みを更新できませんでした: {e}")
 
     strategy = {
         "updated_at": now.isoformat(), "n_posts": len(views), "learning_active": active,
         "experiments": ev["experiments"], "prior_rate": ev["prior_rate"],
         "paused": ev.get("paused", False), "recent_median_reach": ev.get("recent_median_reach"),
-        "groups": groups, "hashtags": tags[:40], "insights": ins,
+        "groups": groups, "hashtags": tags[:40], "insights": ins, "caption_style": style,
     }
     save_json(STRATEGY_FILE, strategy)
     (ROOT / "docs").mkdir(exist_ok=True)

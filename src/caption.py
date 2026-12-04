@@ -43,16 +43,25 @@ LENGTH = {
 
 
 def _learned_block(strategy: dict) -> str:
+    parts = []
+    style = strategy.get("caption_style") or {}
+    if style.get("rules"):
+        # 奥さんが実際に投稿したキャプションから学んだ好み（いちばん優先する）
+        parts.append("# 奥さんの書き方の好み（実際に投稿したキャプションから。最優先で守る）")
+        parts += [f"- {r}" for r in style["rules"][:7]]
+        if style.get("comment_examples"):
+            parts.append("お手本（一言の部分）:")
+            parts += [f"「{e}」" for e in style["comment_examples"][:3]]
     ins = strategy.get("insights") or {}
-    if not strategy.get("learning_active") or not ins:
-        return ""
-    parts = ["# これまでの投稿データから分かったこと（反映してください）"]
-    for t in ins.get("caption_tips", [])[:5]:
-        parts.append(f"- {t}")
-    if ins.get("recommended_hashtags"):
-        parts.append(f"- 伸びやすいタグ（合うものを優先）: {' '.join(ins['recommended_hashtags'][:15])}")
-    if ins.get("avoid_hashtags"):
-        parts.append(f"- 効果が薄いタグ（使わない）: {' '.join(ins['avoid_hashtags'][:15])}")
+    if ins:
+        tips = ins.get("caption_tips", [])[:4]
+        if tips or ins.get("recommended_hashtags"):
+            parts.append("# これまでの考察から（合うものだけ反映）")
+            parts += [f"- {t}" for t in tips]
+            if ins.get("recommended_hashtags"):
+                parts.append(f"- 候補のタグ（今日のお弁当に合うものだけ）: {' '.join(ins['recommended_hashtags'][:10])}")
+            if ins.get("avoid_hashtags"):
+                parts.append(f"- 使わないタグ: {' '.join(ins['avoid_hashtags'][:10])}")
     return "\n".join(parts)
 
 
