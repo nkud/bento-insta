@@ -118,15 +118,23 @@ def issue_body(rec: dict, strategy: dict) -> str:
     memo_line = f"\n**メモ:** {rec['memo']}\n" if rec.get("memo") else ""
     v = rec.get("variant", {})
     fmt_line = ""
+    collab = rec.get("collaborators")
+    collab_line = (f"\n**🤝 共同投稿者：** {'、'.join('@' + c for c in collab)}（相手が承認すると、相手のプロフィールにも載ります）\n"
+                   if collab else "")
     if v.get("format") == "reel" and rec.get("video_url"):
-        fmt_line = (f"\n**🎬 この投稿はリール（動画）で出します**（2枚の写真から作った8秒の動画・音なし）： "
-                    f"[動画を見る]({rec['video_url']})　カルーセルにしたいときは「カルーセルで出して」とコメント\n")
+        au = rec.get("audio") or {}
+        song = (f"🎵 曲：{au.get('title')}" + (f" / {au['artist']}" if au.get("artist") else "")
+                + (f"（[試聴]({au['preview']})）" if str(au.get("preview", "")).startswith("http") else "")
+                + "　変えたいときは「曲を変えて」とコメント") if au.get("id") else "🎵 曲なし"
+        fmt_line = (f"\n**🎬 この投稿はリール（動画）で出します**（2枚の写真から作った8秒の動画）： "
+                    f"[動画を見る]({rec['video_url']})　カルーセルにしたいときは「カルーセルで出して」とコメント\n"
+                    f"{song}\n")
     return f"""## 🍱 {rec['title']}
 
 | {" | ".join(heads)} |
 |{"---|" * len(urls)}
 | {" | ".join(f'<img src="{u}" width="260">' for u in urls)} |
-{memo_line}{fmt_line}
+{memo_line}{fmt_line}{collab_line}
 ### ✏️ キャプション
 下の枠の中を編集すると、そのまま投稿されます（右上の「…」→ Edit）。
 
@@ -166,6 +174,33 @@ def replace_caption(body: str, caption: str) -> str:
     return re.sub(r"<!-- caption:start -->.*?<!-- caption:end -->", lambda _: new, body, flags=re.S)
 
 
+def pick_audio(rec: dict, cfg: dict, posts: list | None = None) -> None:
+    """リールに付ける曲を Meta の音源ライブラリから選ぶ（最近使った曲は避ける）。失敗したら曲なし。"""
+    import random
+
+    from instagram import IG
+    a = (cfg.get("reel") or {}).get("audio") or {}
+    rec.pop("audio", None)
+    if not a.get("enabled", True):
+        return
+    used = {(p.get("audio") or {}).get("id") for p in (posts or load_json(POSTS_FILE, []))}
+    queries = list(a.get("queries") or ["cozy", "lunch", "acoustic"])
+    random.shuffle(queries)
+    try:
+        ig = IG(cfg["instagram"]["graph_version"], cfg["instagram"].get("host", "graph.facebook.com"))
+        for q in queries + [None]:
+            tracks = [t for t in ig.search_audio(q) if (t.get("duration_in_ms") or 0) >= 8000]
+            fresh = [t for t in tracks if (t.get("audio_id") or t.get("id")) not in used] or tracks
+            if fresh:
+                t = random.choice(fresh[:10])
+                rec["audio"] = {"id": t.get("audio_id") or t.get("id"), "title": t.get("title"),
+                                "artist": t.get("display_artist"), "query": q,
+                                "preview": t.get("on_platform_audio_preview_link")}
+                return
+    except Exception as e:  # noqa: BLE001
+        print(f"曲を選べませんでした（曲なしで投稿します）: {e}")
+
+
 def attach_reel(rec: dict, images: list[bytes], stamp: str) -> None:
     """パターンがリールなら、1枚目→2枚目の短い動画を作って置き場に上げる。"""
     import hosting
@@ -176,6 +211,8 @@ def attach_reel(rec: dict, images: list[bytes], stamp: str) -> None:
     try:
         video = reel.render(images[0], images[1])
         rec["video_url"] = hosting.upload(f"media/{stamp}-{rec['drive_file_id'][:8]}-reel.mp4", video)
+        if not rec.get("audio"):
+            pick_audio(rec, load_config())
     except Exception as e:  # noqa: BLE001  動画が作れなければカルーセルで出す
         print(f"リール動画を作れませんでした（カルーセルで投稿します）: {e}")
         rec["variant"] = {**rec["variant"], "format": "carousel"}
@@ -256,10 +293,27 @@ def publish(rec: dict, cfg: dict) -> None:
     issue = gh.get_issue(rec["issue_number"])
     text = parse_caption(issue.get("body", "")) or rec["caption"]
     ig = IG(cfg["instagram"]["graph_version"], cfg["instagram"].get("host", "graph.facebook.com"))
+    collab = rec.get("collaborators") or (cfg["instagram"].get("collaborators") or [])
     if (rec.get("variant") or {}).get("format") == "reel" and rec.get("video_url"):
-        info = ig.publish_reel(rec["video_url"], text, cover_url=rec["image_urls"][0])
+        audio_id = (rec.get("audio") or {}).get("id")
+        try:
+            info = ig.publish_reel(rec["video_url"], text, cover_url=rec["image_urls"][0],
+                                   audio_id=audio_id, collaborators=collab)
+        except RuntimeError as e:
+            if not (audio_id or collab):
+                raise
+            print(f"曲・共同投稿者つきで投稿できなかったので、外してやり直します: {e}")
+            info = ig.publish_reel(rec["video_url"], text, cover_url=rec["image_urls"][0])
+            rec["publish_note"] = f"曲・共同投稿者なしで投稿（{str(e)[:120]}）"
     else:
-        info = ig.publish_carousel(rec["image_urls"], text)
+        try:
+            info = ig.publish_carousel(rec["image_urls"], text, collaborators=collab)
+        except RuntimeError as e:
+            if not collab:
+                raise
+            print(f"共同投稿者つきで投稿できなかったので、外してやり直します: {e}")
+            info = ig.publish_carousel(rec["image_urls"], text)
+            rec["publish_note"] = f"共同投稿者なしで投稿（{str(e)[:120]}）"
     posted = now_jst()
     if rec.get("scheduled_at"):              # 予約とのずれ（分）を記録する
         rec["scheduled_for"] = rec["scheduled_at"]

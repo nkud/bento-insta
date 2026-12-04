@@ -1,0 +1,24 @@
+name: 曲の検索の確認（公開しない）
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install requests pyyaml
+      - run: |
+          cd src && python - <<'PY'
+          from instagram import IG
+          ig = IG("v26.0", "graph.facebook.com")
+          for q in ["cozy", "lunch", None]:
+              try:
+                  ts = ig.search_audio(q)
+                  print(q, len(ts), [(t.get("audio_id") or t.get("id"), t.get("title"), t.get("display_artist"), t.get("duration_in_ms")) for t in ts[:3]])
+              except Exception as e:
+                  print(q, "ERROR", e)
+          PY
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}

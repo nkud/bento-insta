@@ -20,6 +20,7 @@ instagram:
   # 統合ログインのシステムユーザートークン（EAA...、期限なし）→ graph.facebook.com
   # Instagram ログインのトークン（IGAA...、60日）→ graph.instagram.com
   host: graph.facebook.com
+  collaborators: []            # 毎回の共同投稿者（Instagram のユーザー名、最大3人）。例: [hitomi_xxx]
 
 image:
   width: 1080
@@ -56,6 +57,11 @@ caption:
 
 # どの「上げ方」が伸びるかを試すための実験軸。
 # 各投稿でどれかが選ばれ、結果のいいね数などで勝ちパターンを学習します。
+reel:
+  audio:                          # リールに付ける曲（Meta の音源ライブラリから自動で選ぶ。最近使った曲は避ける）
+    enabled: true
+    queries: [cozy, lunch, acoustic, lofi, happy, morning]   # 曲を探すキーワード
+
 experiment:
   # 同時に試すのは2つまで。order の順に試行し、決着したら次の軸が始まる。
   # 試行中の軸は各パターンを均等にランダムで割り当てる（勝ちに寄せない）。決着した軸は勝ちパターンを使う。

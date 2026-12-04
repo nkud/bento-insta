@@ -1,6 +1,7 @@
 """Instagram API でカルーセル投稿・指標取得（統合ログイン / Instagram ログイン両対応）。"""
 from __future__ import annotations
 
+import json
 import time
 
 import requests
@@ -47,32 +48,48 @@ class IG:
             time.sleep(5)
         raise TimeoutError("コンテナ処理がタイムアウトしました")
 
-    def publish_carousel(self, image_urls: list[str], caption: str) -> dict:
+    def publish_carousel(self, image_urls: list[str], caption: str, collaborators: list[str] | None = None) -> dict:
         children = []
         for url in image_urls:
             c = self.post(f"{self.user_id}/media", image_url=url, is_carousel_item="true")
             self._wait(c["id"])
             children.append(c["id"])
+        extra = {"collaborators": json.dumps(collaborators)} if collaborators else {}
         parent = self.post(f"{self.user_id}/media", media_type="CAROUSEL",
-                           children=",".join(children), caption=caption)
+                           children=",".join(children), caption=caption, **extra)
         self._wait(parent["id"])
         media = self.post(f"{self.user_id}/media_publish", creation_id=parent["id"])
         info = self.get(media["id"], fields="id,permalink,timestamp")
         return info
 
-    def reel_container(self, video_url: str, caption: str, cover_url: str | None = None) -> str:
+    def reel_container(self, video_url: str, caption: str, cover_url: str | None = None,
+                       audio_id: str | None = None, collaborators: list[str] | None = None,
+                       audio_volume: int = 70) -> str:
         """リールの入れ物を作って、動画の処理が終わるまで待つ（まだ公開しない）。"""
         params = {"media_type": "REELS", "video_url": video_url, "caption": caption, "share_to_feed": "true"}
         if cover_url:
             params["cover_url"] = cover_url
+        if audio_id:                       # Meta の音源ライブラリの曲（動画は無音なので動画側の音量は0）
+            params["audio_configuration"] = json.dumps({"audio_id": audio_id, "audio_volume": audio_volume,
+                                                        "video_volume": 0})
+        if collaborators:
+            params["collaborators"] = json.dumps(collaborators)
         c = self.post(f"{self.user_id}/media", **params)
         self._wait(c["id"], timeout=600)
         return c["id"]
 
-    def publish_reel(self, video_url: str, caption: str, cover_url: str | None = None) -> dict:
-        cid = self.reel_container(video_url, caption, cover_url)
+    def publish_reel(self, video_url: str, caption: str, cover_url: str | None = None,
+                     audio_id: str | None = None, collaborators: list[str] | None = None) -> dict:
+        cid = self.reel_container(video_url, caption, cover_url, audio_id=audio_id, collaborators=collaborators)
         media = self.post(f"{self.user_id}/media_publish", creation_id=cid)
         return self.get(media["id"], fields="id,permalink,timestamp")
+
+    # ---- 音源（Meta の Sound Collection など、第三者の利用が許可された曲）
+    def search_audio(self, query: str | None = None, audio_type: str = "music") -> list[dict]:
+        params = {"audio_type": audio_type, "user_id": self.user_id}
+        if query:
+            params["search_query"] = query
+        return self.get("ig_audio", **params).get("data", [])
 
     # ---- 指標
     def media_fields(self, media_id: str) -> dict:

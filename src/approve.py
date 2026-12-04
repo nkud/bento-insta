@@ -70,6 +70,9 @@ TOOL = {
             "schedule_at": {"type": "string", "description": "schedule のとき。JST の日時 'YYYY-MM-DD HH:MM'。過去にしない"},
             "redo_memo": {"type": "string", "description": "redo のとき、作り直しに反映するメモ（おかず名の訂正、エピソードなど）"},
             "pen": {"type": "string", "enum": ["", "marker", "thin"], "description": "文字の太さの指示があれば（marker=太め, thin=細め）"},
+            "change_audio": {"type": "boolean", "description": "リールの曲を変えてほしいとき true"},
+            "collaborators": {"type": "array", "items": {"type": "string"},
+                              "description": "共同投稿者にしたい Instagram のユーザー名（@なし）。指示がなければ空"},
             "finish": {"type": "string", "enum": ["", "none", "color", "pop"],
                        "description": "写真の仕上げの指示があれば（none=元の画質・加工なし、color=色補正、pop=色補正＋美味しそう加工）"},
             "format": {"type": "string", "enum": ["", "carousel", "reel"],
@@ -114,6 +117,7 @@ PROMPT = """お弁当の Instagram 投稿の「下書き」に、家族がコメ
 - 写真の読み取り自体が大きく間違っていて、おかずの数や位置から直す必要があるときだけ → redo
 - 「リールで」「動画で」「カルーセルで」「写真で」など投稿形式の指示 → format に入れる（投稿や予約の指示も一緒なら action はそちら、無ければ none）
 - 「元の画質に戻して」「オリジナルの写真で」「加工しないで」→ finish=none、「色を明るく」「補正して」→ finish=color、「美味しそうに」→ finish=pop。どれも action は edit_image（写真を作り直す）。投稿や予約の指示も一緒でも edit_image にし、reply で「確認してから投稿・予約してください」と伝える
+- 「曲を変えて」→ change_audio=true。「@xxx を共同投稿に」「共同投稿者に〇〇」→ collaborators。投稿や予約の指示も一緒なら action はそちら、無ければ none
 - 「やめる」「出さない」「ボツ」→ skip
 - 感想や質問など、操作の指示ではない／どちらとも取れる → none（推測で投稿しない）"""
 
@@ -293,6 +297,20 @@ def handle(number: int, fallback_text: str = "", decision: dict | None = None) -
             gh.update_issue(number, body=body)
             gh.comment(number, "🎬 リール（動画）で出すようにしました。" if rec["variant"].get("format") == "reel"
                        else "🖼 写真2枚のカルーセルで出すようにしました。")
+        # 曲の変更・共同投稿者（投稿・予約と同時でもよい）
+        changed = []
+        if decision.get("change_audio") and (rec.get("variant") or {}).get("format") == "reel":
+            old = (rec.get("audio") or {}).get("id")
+            post.pick_audio(rec, cfg, posts + [{"audio": {"id": old}}])
+            changed.append(f"曲を「{(rec.get('audio') or {}).get('title') or 'なし'}」に変えました。")
+        collab = [c.lstrip("@").strip() for c in (decision.get("collaborators") or []) if c.strip()]
+        if collab:
+            rec["collaborators"] = collab[:3]
+            changed.append("共同投稿者に " + "、".join("@" + c for c in rec["collaborators"]) + " を入れました。")
+        if changed:
+            body = post.replace_caption(post.issue_body(rec, strat.load()), current)
+            gh.update_issue(number, body=body)
+            gh.comment(number, "🎵 " + " ".join(changed))
         # キャプションの修正（投稿・予約と同時でもよい）
         new_cap = caption.strip_meta((decision.get("new_caption") or "").strip())
         if new_cap and new_cap != current.strip() and action != "redo":
