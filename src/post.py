@@ -65,13 +65,15 @@ def render_images(img: Image.Image, analysis: dict, variant: dict, cfg: dict, se
     """切り出し・色補正 → 手書き風画像（→ 作り置きメモ）。解析結果は使い回せる。"""
     W, H = cfg["image"]["width"], cfg["image"]["height"]
     photo, to_px = annotate.crop_portrait(img, analysis["bento_bbox"], W, H)
-    photo = color.enhance(photo, cfg["image"].get("color"))
-    look = cfg["image"].get("dslr") or {}
-    if look.get("enabled"):                # 美味しそう＋背景ボケ（一眼レフ風）
+    # 仕上げ：none=元の画質のまま / color=色補正だけ / pop=色補正＋弁当箱の中を美味しそうに
+    finish = variant.get("finish") or cfg["image"].get("finish", "none")
+    if finish in ("color", "pop"):
+        photo = color.enhance(photo, cfg["image"].get("color"))
+    if finish == "pop":
         try:
-            photo = dslr.enhance(photo, look)
+            photo = dslr.enhance(photo, cfg["image"].get("dslr") or {})
         except Exception as e:             # 失敗しても投稿は止めない
-            print(f"一眼レフ風の加工をスキップ: {e}")
+            print(f"美味しそう加工をスキップ: {e}")
     b = analysis["bento_bbox"]
     bx0, by0 = to_px(b["x0"], b["y0"])
     bx1, by1 = to_px(b["x1"], b["y1"])
@@ -95,6 +97,7 @@ def make_post(img: Image.Image, note: str, cfg: dict, strategy: dict, seed: int,
     if not analysis.get("is_bento", True):
         raise ValueError("お弁当の写真ではないと判定されました")
     planned = strat.choose_variant(cfg, strategy, random.Random(seed))
+    planned["finish"] = cfg["image"].get("finish", "none")
     variant = {**planned, **{k: v for k, v in (variant_override or {}).items() if v}}
     images = render_images(img, analysis, variant, cfg, seed)
     text = caption.build(analysis, note, variant, strategy, cfg)
@@ -102,6 +105,9 @@ def make_post(img: Image.Image, note: str, cfg: dict, strategy: dict, seed: int,
 
 
 # ------------------------------------------------------------------ 下書き Issue
+FINISH_JA = {"none": "元の画質のまま", "color": "色補正", "pop": "色補正＋美味しそう加工"}
+
+
 def issue_body(rec: dict, strategy: dict) -> str:
     urls = rec["image_urls"]
     heads = ["1枚目", "2枚目", "3枚目（作り置きメモ）"][: len(urls)]
@@ -132,7 +138,8 @@ def issue_body(rec: dict, strategy: dict) -> str:
 
 ### ✅ ワンタップ操作（チェックを入れるだけ）
 - [ ] この内容で今すぐ投稿する <!-- quick:post -->
-- [ ] 次の空いている平日のお昼（12:00）に予約する <!-- quick:slot -->
+- [ ] 次の空いている平日の 12:00 に予約する <!-- quick:slot12 -->
+- [ ] 次の空いている平日の 18:00 に予約する <!-- quick:slot18 -->
 - [ ] この写真は投稿しない <!-- quick:skip -->
 
 ### 💬 コメントで指示（ふつうの言葉でOK）
@@ -142,6 +149,7 @@ def issue_body(rec: dict, strategy: dict) -> str:
 - 「エビじゃなくてホタテ」「文字を太くして作り直して」→ 画像から作り直す
 - 「これはやめとく」→ 投稿しない
 {hint}
+<sub>写真の仕上げ: {FINISH_JA.get(v.get('finish', 'none'), v.get('finish'))}（「元の画質で」「色補正して」「美味しそうに」とコメントで変更）</sub><br>
 <sub>パターン: 形式={v.get('format', 'carousel')} / タイトル={v.get('title_style')} / ペン={v.get('pen')} / コメント={v.get('caption_length')} / タグ数={v.get('hashtag_count')}</sub>
 <!-- drive_file_id: {rec['drive_file_id']} -->
 """

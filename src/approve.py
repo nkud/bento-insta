@@ -70,6 +70,8 @@ TOOL = {
             "schedule_at": {"type": "string", "description": "schedule のとき。JST の日時 'YYYY-MM-DD HH:MM'。過去にしない"},
             "redo_memo": {"type": "string", "description": "redo のとき、作り直しに反映するメモ（おかず名の訂正、エピソードなど）"},
             "pen": {"type": "string", "enum": ["", "marker", "thin"], "description": "文字の太さの指示があれば（marker=太め, thin=細め）"},
+            "finish": {"type": "string", "enum": ["", "none", "color", "pop"],
+                       "description": "写真の仕上げの指示があれば（none=元の画質・加工なし、color=色補正、pop=色補正＋美味しそう加工）"},
             "format": {"type": "string", "enum": ["", "carousel", "reel"],
                        "description": "投稿形式の指示があれば（carousel=写真2枚、reel=動画のリール）。指示がなければ空"},
             "title_style": {"type": "string", "enum": ["", "kakko", "plain", "date"],
@@ -111,6 +113,7 @@ PROMPT = """お弁当の Instagram 投稿の「下書き」に、家族がコメ
 - new_caption は Instagram の読者が読む文章。「2枚目の手書きは〜にしたよ」「（）を外したよ」のような、直した作業の説明は絶対に書かない。頼まれていない部分は元の文のまま
 - 写真の読み取り自体が大きく間違っていて、おかずの数や位置から直す必要があるときだけ → redo
 - 「リールで」「動画で」「カルーセルで」「写真で」など投稿形式の指示 → format に入れる（投稿や予約の指示も一緒なら action はそちら、無ければ none）
+- 「元の画質に戻して」「オリジナルの写真で」「加工しないで」→ finish=none、「色を明るく」「補正して」→ finish=color、「美味しそうに」→ finish=pop。どれも action は edit_image（写真を作り直す）。投稿や予約の指示も一緒でも edit_image にし、reply で「確認してから投稿・予約してください」と伝える
 - 「やめる」「出さない」「ボツ」→ skip
 - 感想や質問など、操作の指示ではない／どちらとも取れる → none（推測で投稿しない）"""
 
@@ -187,13 +190,13 @@ def pending_text(number: int) -> str:
     return unicodedata.normalize("NFKC", "\n\n".join(texts)).strip()
 
 
-QUICK = {"post": "post_now", "slot": "schedule", "skip": "skip"}
+QUICK = {"post": "post_now", "slot12": "schedule", "slot18": "schedule", "slot": "schedule", "skip": "skip"}
 WD_JA = "月火水木金土日"
 
 
-def next_slot(posts: list, cfg: dict) -> dt.datetime:
-    """予約も投稿もない次の平日の、いつもの時刻（config の posting.default_time）。"""
-    hh, mm = map(int, str(cfg["posting"].get("default_time", "12:00")).split(":"))
+def next_slot(posts: list, cfg: dict, at: str | None = None) -> dt.datetime:
+    """予約も投稿もない次の平日の指定時刻（省略時は config の posting.default_time）。今日もまだ間に合えば今日。"""
+    hh, mm = map(int, str(at or cfg["posting"].get("default_time", "12:00")).split(":"))
     taken = set()
     for p in posts:
         for k in ("scheduled_at", "posted_at"):
@@ -218,8 +221,8 @@ def handle_checkbox(number: int) -> None:
     # 二重に動かないよう、先にチェックを外す
     gh.update_issue(number, body=re.sub(r"- \[[xX]\] (.*<!-- quick:)", r"- [ ] \1", body))
     decision = {"action": QUICK[hit], "reply": ""}
-    if hit == "slot":
-        t = next_slot(load_json(POSTS_FILE, []), load_config())
+    if hit.startswith("slot"):
+        t = next_slot(load_json(POSTS_FILE, []), load_config(), {"slot12": "12:00", "slot18": "18:00"}.get(hit))
         decision["schedule_at"] = t.strftime("%Y-%m-%d %H:%M")
     print(f"チェック欄から: {decision}")
     handle(number, decision=decision)
@@ -323,7 +326,7 @@ def handle(number: int, fallback_text: str = "", decision: dict | None = None) -
         elif action == "redo":
             import drive
             folder = env("DRIVE_FOLDER_ID") or cfg["drive"]["folder_id"]
-            override = {k: decision.get(k) for k in ("pen", "title_style", "format") if decision.get(k)}
+            override = {k: decision.get(k) for k in ("pen", "title_style", "format", "finish") if decision.get(k)}
             post.build_draft(drive.service(), folder, rec, cfg, strat.load(),
                              extra_memo=decision.get("redo_memo", ""), variant_override=override)
             rec.update({"status": "draft", "scheduled_at": None})
@@ -333,7 +336,7 @@ def handle(number: int, fallback_text: str = "", decision: dict | None = None) -
 
         elif action == "edit_image":
             import drive
-            override = {k: decision.get(k) for k in ("pen", "title_style", "format") if decision.get(k)}
+            override = {k: decision.get(k) for k in ("pen", "title_style", "format", "finish") if decision.get(k)}
             post.rerender_draft(drive.service(), rec, cfg, title=decision.get("image_title"),
                                 dish_edits=decision.get("dish_edits"), variant_override=override)
             body = gh.get_issue(number).get("body", "")

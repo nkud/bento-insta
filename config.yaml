@@ -28,8 +28,9 @@ image:
   show_notes: false             # 2枚目のおかず名の下に（補足）を書くか
   uniform_ink: true             # 2枚目の文字色を全部白にそろえる（false で明るい所は焦げ茶）
   memo_slide: false             # 3枚目に「作り置きメモ」を付ける（true で有効）
-  dslr:                         # 美味しそう＋背景ボケ（一眼レフ風）。料理は描き換えない
-    enabled: true
+  finish: none                  # 1枚目の仕上げの既定：none=元の画質のまま / color=色補正 / pop=色補正＋美味しそう加工
+                                # （奥さんの希望で既定は加工なし。下書きごとにコメントで変えられる）
+  dslr:                         # finish=pop のときの美味しそう加工。料理は描き換えない
     food_pop: 1.0                 # 美味しそう加工の強さ（0 で無し）
     bokeh: false                  # 弁当箱の外をレンズのボケでぼかす（使わない）
     bokeh_radius: 0.022           # ボケの大きさ（短辺に対する比）
