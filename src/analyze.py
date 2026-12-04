@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import html
 import json
 import os
 import pathlib
@@ -16,7 +15,7 @@ import sys
 from collections import defaultdict
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from common import DATA, POSTS_FILE, ROOT, STRATEGY_FILE, load_config, load_json, now_jst, save_json  # noqa: E402
+from common import DATA, POSTS_FILE, STRATEGY_FILE, load_config, load_json, now_jst, save_json  # noqa: E402
 import stats  # noqa: E402
 
 WEEK = "月火水木金土日"
@@ -212,111 +211,7 @@ def learn_style(posts: list, model: str, old: dict) -> dict | None:
     return {**out, "key": key, "edited": edited, "total": total, "updated_at": now_jst().isoformat()}
 
 
-# ------------------------------------------------------------------ レポート
-def _bars(dim: str, arms: dict) -> str:
-    rows = sorted(arms.items(), key=lambda kv: -kv[1]["mean"])
-    mx = max((a["mean"] for _, a in rows), default=1) or 1
-    out = [f'<div class="card"><h3>{DIM_JA.get(dim, dim)}</h3>']
-    for arm, a in rows:
-        label = ARM_JA.get(arm) or MAIN_JA.get(arm) or TONE_JA.get(arm) or arm
-        w = a["mean"] / mx * 100
-        tip = f"{label}: スコア {a['mean']} / 平均いいね {a['likes_mean']} / {a['n']}件"
-        out.append(f'<div class="row" title="{html.escape(tip)}"><span class="lab">{html.escape(label)}</span>'
-                   f'<span class="track"><span class="bar" style="width:{w:.1f}%"></span></span>'
-                   f'<span class="val">{a["mean"]}</span><span class="n">n={a["n"]}</span></div>')
-    out.append("</div>")
-    return "".join(out)
-
-
-def _trend(views) -> str:
-    vs = sorted(views, key=lambda v: v["posted_at"])
-    if not vs:
-        return ""
-    W, H, pad = 720, 160, 24
-    mx = max(v["likes"] for v in vs) or 1
-    bw = (W - pad * 2) / len(vs)
-    bars = []
-    for i, v in enumerate(vs):
-        h = v["likes"] / mx * (H - pad * 2)
-        x, y = pad + i * bw, H - pad - h
-        bars.append(f'<rect x="{x + 1:.1f}" y="{y:.1f}" width="{max(bw - 2, 2):.1f}" height="{h:.1f}" rx="2">'
-                    f'<title>{v["posted_at"]:%m/%d} {html.escape(v["title"])}: いいね {int(v["likes"])}</title></rect>')
-    return (f'<div class="card wide"><h3>投稿ごとのいいね数（古い→新しい）</h3>'
-            f'<svg viewBox="0 0 {W} {H}" class="trend" role="img" aria-label="いいね数の推移">'
-            f'<line x1="{pad}" y1="{H - pad}" x2="{W - pad}" y2="{H - pad}" class="axis"/>{"".join(bars)}'
-            f'<text x="{pad}" y="14" class="axlab">最大 {int(mx)}</text></svg></div>')
-
-
-def _experiments(ev: dict) -> str:
-    if not ev:
-        return ""
-    st_ja = {"active": "試行中", "decided": "決着", "waiting": "順番待ち"}
-    rows = []
-    for dim, e in ev.items():
-        arms = e.get("arms", {})
-        cells = "".join(
-            f'<div class="row"><span class="lab">{html.escape(ARM_JA.get(a, a))}</span>'
-            f'<span class="val">{x["rate"]}</span><span class="n">{x["lo"]}〜{x["hi"]}</span>'
-            f'<span class="n">n={x["n"]} / 一番の確率 {x["p_best"]:.0%}</span></div>' for a, x in arms.items())
-        win = f'（勝ち：{html.escape(ARM_JA.get(str(e.get("winner")), str(e.get("winner"))))}）' if e.get("winner") else ""
-        rows.append(f'<div class="card"><h3>{DIM_JA.get(dim, dim)}　{st_ja.get(e["status"], e["status"])}{win}</h3>'
-                    f'{cells}<p class="sub">{html.escape(e.get("why", ""))}</p></div>')
-    return ('<div class="card wide"><h3>パターンの比較（100リーチあたりの反応、90%区間）</h3>'
-            '<p class="sub">同時に試すのは2つまで。各パターンを均等にランダムで割り当て、一番良い確率が95%を超えたら決着します。</p></div>'
-            + "".join(rows))
-
-
-def render_html(views, groups, tags, ins, active, cfg, ev=None) -> str:
-    n = len(views)
-    kpi = lambda label, val: f'<div class="kpi"><div class="kv">{val}</div><div class="kl">{label}</div></div>'
-    avg = lambda k: round(st.mean(v[k] for v in views), 1) if views else "-"
-    top = sorted(views, key=lambda v: -v["score"])[:5]
-    li = lambda xs: "".join(f"<li>{html.escape(x)}</li>" for x in xs)
-    dims = list(cfg["experiment"]["dimensions"]) + ["main", "tone", "dish_count", "weekday", "hour"]
-    status = ("決着したパターンを次の投稿に使っています" if active else
-              "試行中：各パターンを均等に試して、差がはっきりするのを待っています")
-    top_rows = "".join(
-        f'<tr><td><a href="{html.escape(v["permalink"] or "#")}">{html.escape(v["title"])}</a></td>'
-        f'<td>{v["posted_at"]:%m/%d %H:%M}</td><td>{int(v["likes"])}</td><td>{int(v["saved"])}</td>'
-        f'<td>{int(v["reach"])}</td><td>{v["score"]}</td></tr>' for v in top)
-    tag_rows = "".join(f'<tr><td>{html.escape(t["tag"])}</td><td>{t["n"]}</td><td>{t["mean"]}</td>'
-                       f'<td>{"+" if t["lift"] >= 0 else ""}{t["lift"]}</td></tr>' for t in tags[:12])
-    ins_html = ""
-    if ins:
-        ins_html = (f'<div class="card wide"><h3>Claude の考察</h3><p>{html.escape(ins["summary"])}</p>'
-                    f'<h4>分かったこと</h4><ul>{li(ins["findings"])}</ul>'
-                    f'<h4>次のキャプションに反映すること</h4><ul>{li(ins["caption_tips"])}</ul>'
-                    f'<h4>次に作ると良さそうなお弁当・撮り方</h4><ul>{li(ins["content_ideas"])}</ul></div>')
-    return f"""<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>お弁当インスタ レポート</title>
-<style>
-:root{{--bg:#faf7f2;--card:#fff;--ink:#2b2622;--muted:#7a6f66;--bar:#c8743a;--track:#efe6dc;--line:#e4dbd1}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#1d1a17;--card:#27231f;--ink:#f1ebe4;--muted:#a89b8f;--bar:#e0935a;--track:#3a342e;--line:#3a342e}}}}
-body{{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",sans-serif}}
-main{{max-width:980px;margin:auto;padding:24px}} h1{{font-size:22px;margin:0 0 4px}} .sub{{color:var(--muted);font-size:13px}}
-.kpis{{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}}
-.kpi,.card{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}}
-.kv{{font-size:26px;font-weight:700}} .kl{{color:var(--muted);font-size:12px}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}} .wide{{grid-column:1/-1}}
-h3{{font-size:15px;margin:0 0 10px}} h4{{font-size:13px;margin:14px 0 4px;color:var(--muted)}}
-.row{{display:grid;grid-template-columns:110px 1fr 44px 40px;align-items:center;gap:8px;font-size:13px;padding:3px 0}}
-.row:hover{{background:var(--track)}} .track{{background:var(--track);border-radius:4px;height:10px}}
-.bar{{display:block;height:10px;background:var(--bar);border-radius:0 4px 4px 0}} .val{{text-align:right}} .n{{color:var(--muted);font-size:11px}}
-.trend{{width:100%;height:auto}} .trend rect{{fill:var(--bar)}} .trend rect:hover{{opacity:.7}} .axis{{stroke:var(--line)}} .axlab{{fill:var(--muted);font-size:11px}}
-table{{width:100%;border-collapse:collapse;font-size:13px}} td,th{{padding:6px;border-bottom:1px solid var(--line);text-align:left}}
-a{{color:var(--bar)}} .status{{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:999px;background:var(--track);font-size:12px}}
-</style></head><body><main>
-<h1>お弁当インスタ レポート</h1><div class="sub">{now_jst():%Y/%m/%d %H:%M} 更新 ・ 投稿から{cfg['analysis']['mature_hours']}時間以上たった {n} 件で集計</div>
-<div class="status">{status}</div>
-<div class="kpis">{kpi("集計した投稿", n)}{kpi("平均いいね", avg("likes"))}{kpi("平均保存", avg("saved"))}{kpi("平均リーチ", avg("reach"))}{kpi("平均スコア", avg("score"))}</div>
-<div class="grid">{ins_html}{_experiments(ev)}{_trend(views)}
-{''.join(_bars(d, groups[d]) for d in dims if d in groups)}
-<div class="card wide"><h3>スコア上位の投稿</h3><table><tr><th>お弁当</th><th>投稿</th><th>いいね</th><th>保存</th><th>リーチ</th><th>スコア</th></tr>{top_rows}</table></div>
-<div class="card wide"><h3>ハッシュタグ別（3回以上使ったもの・平均との差）</h3><table><tr><th>タグ</th><th>回数</th><th>平均スコア</th><th>差</th></tr>{tag_rows}</table></div>
-</div><p class="sub">スコア = (いいね + 保存×2 + シェア×2 + コメント×3) ÷ リーチ × 100。n が小さい項目の差は偶然のことが多いので参考程度に。</p>
-</main></body></html>"""
-
-
+# ------------------------------------------------------------------ 実行ログ用の要約（Actions の画面に出す）
 def render_md(views, ins, active) -> str:
     lines = [f"## お弁当インスタ レポート（{now_jst():%Y/%m/%d}）", f"- 集計対象: {len(views)} 件",
              f"- 反映状態: {'学習中' if active else 'データ収集中'}"]
@@ -363,10 +258,8 @@ def main():
         "groups": groups, "hashtags": tags[:40], "insights": ins, "caption_style": style,
     }
     save_json(STRATEGY_FILE, strategy)
-    (ROOT / "docs").mkdir(exist_ok=True)
-    (ROOT / "docs" / "report.html").write_text(render_html(views, groups, tags, ins, active, cfg, ev["experiments"]), encoding="utf-8")
+    # 以前の report.html / report.md は廃止（ダッシュボードと運用ボードの週次まとめに統合）
     md = render_md(views, ins, active)
-    (DATA / "report.md").write_text(md, encoding="utf-8")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(md + "\n")

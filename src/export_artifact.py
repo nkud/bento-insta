@@ -121,6 +121,14 @@ def insight_rows(strategy: dict) -> list[dict]:
                       ("good_tag", "recommended_hashtags"), ("bad_tag", "avoid_hashtags")):
         rows += [{"kind": kind, "text": str(t)} for t in ins.get(key, [])]
     rows += [{"kind": "hour", "text": f"{h}時"} for h in sorted(ins.get("best_posting_hours") or [])]
+    rows += [{"kind": "action", "text": f"{a.get('who')}｜{a.get('what')}｜{a.get('why')}"} for a in ins.get("actions") or []]
+    for kind in ("vs_last_week", "last_actions_review"):
+        if ins.get(kind):
+            rows.append({"kind": kind, "text": ins[kind]})
+    style = strategy.get("caption_style") or {}
+    rows += [{"kind": "style", "text": r} for r in style.get("rules") or []]
+    if style.get("total"):
+        rows.append({"kind": "edit_rate", "text": f"{style.get('edited', 0)}/{style['total']}"})
     if strategy.get("updated_at"):
         rows.append({"kind": "updated", "text": strategy["updated_at"][:16].replace("T", " ")})
     return rows
@@ -142,6 +150,20 @@ def experiment_rows(strategy: dict, cfg: dict) -> list[dict]:
     return rows
 
 
+def daily_rows() -> list[dict]:
+    """アカウント全体の日ごとの数字（フォロワー外リーチなど）。"""
+    keys = ("reach", "reach_non_follower", "reach_follower", "views", "profile_views", "accounts_engaged",
+            "follows_and_unfollows_follower_gains", "followers")
+    return [{"date": r["date"], **{k: r.get(k) for k in keys}} for r in load_json(ROOT / "data" / "account_daily.json", [])]
+
+
+def phase_rows(cfg: dict, strategy: dict) -> list[dict]:
+    ph = cfg["experiment"].get("phase") or {}
+    return [{"label": ph.get("label", ""), "since": ph.get("since", ""), "paused": bool(strategy.get("paused")),
+             "median_reach": strategy.get("recent_median_reach"),
+             "pause_until": cfg["experiment"].get("pause_until_reach")}]
+
+
 def health_rows() -> list[dict]:
     b = load_json(ROOT / "data" / "board.json", {})
     rows = [{"kind": "alert", "text": a} for a in b.get("alerts") or []]
@@ -161,6 +183,8 @@ def main():
         "insights.json": insight_rows(load_json(STRATEGY_FILE, {})),
         "experiments.json": experiment_rows(load_json(STRATEGY_FILE, {}), cfg),
         "health.json": health_rows(),
+        "daily.json": daily_rows(),
+        "phase.json": phase_rows(cfg, load_json(STRATEGY_FILE, {})),
     }
     for name, rows in files.items():
         (OUT / name).write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")

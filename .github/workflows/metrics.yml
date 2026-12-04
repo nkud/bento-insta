@@ -52,12 +52,6 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
-      - name: レポートを保存
-        uses: actions/upload-artifact@v5
-        with:
-          name: report
-          path: docs/report.html
-
       - name: 運用ボード（予定と異常のお知らせ）を更新
         if: always()
         continue-on-error: true

@@ -12,7 +12,7 @@ import hashlib
 import requests
 
 import github_api as gh
-from common import DATA, POSTS_FILE, env, load_config, load_json, now_jst, save_json
+from common import ACCOUNT_FILE, DATA, POSTS_FILE, STRATEGY_FILE, env, load_config, load_json, now_jst, save_json
 
 BOARD_FILE = DATA / "board.json"
 LABEL = "運用ボード"
@@ -70,6 +70,19 @@ def alerts(posts: list, cfg: dict) -> list[str]:
             age = now - dt.datetime.fromisoformat(p["drive_created"].replace("Z", "+00:00"))
             if age > dt.timedelta(days=4):
                 out.append(f"💤 {_link(p)} {p.get('title')} が {age.days} 日間確認待ちのままです")
+    # 成果の異常：届いていない・フォロワーが増えない（仕組みが動いていても気づけるように）
+    done = sorted((p for p in posts if p.get("status") == "posted" and not p.get("ig_missing")
+                   and isinstance(((p.get("snapshots") or {}).get("24") or {}).get("reach"), (int, float))),
+                  key=lambda p: p.get("posted_at") or "")[-5:]
+    if len(done) >= 5 and all(p["snapshots"]["24"]["reach"] <= 1 for p in done):
+        out.append("📉 直近5件の投稿が、どれも1人以下にしか届いていません（投稿1日後のリーチ）。"
+                   "週次まとめの『今週やること』を試してください")
+    hist = [h for h in load_json(ACCOUNT_FILE, []) if h.get("followers") is not None]
+    if hist:
+        last = hist[-1]
+        old = [h for h in hist if now - dt.datetime.fromisoformat(h["at"]) >= dt.timedelta(days=14)]
+        if old and old[-1]["followers"] >= last["followers"]:
+            out.append(f"🌱 2週間フォロワーが増えていません（{last['followers']}人）")
     tok = check_token(cfg)
     if tok:
         out.append("🔑 " + tok)
@@ -117,6 +130,52 @@ def body(posts: list, al: list[str]) -> str:
     return "\n".join(L)
 
 
+def week_digest(posts: list, now: dt.datetime) -> str | None:
+    """先週のまとめと今週やること（月曜に1回コメントする）。"""
+    strat = load_json(STRATEGY_FILE, {})
+    ins = strat.get("insights") or {}
+    mon = (now - dt.timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    last_mon = mon - dt.timedelta(days=7)
+    wk = [p for p in posts if p.get("status") == "posted" and p.get("posted_at")
+          and last_mon <= dt.datetime.fromisoformat(p["posted_at"]) < mon]
+    reels = sum(1 for p in wk if (p.get("variant") or {}).get("format") == "reel")
+    daily = {r["date"]: r for r in load_json(DATA / "account_daily.json", [])}
+
+    def tot(start, key):
+        vals = [daily.get((start + dt.timedelta(days=i)).date().isoformat(), {}).get(key) for i in range(7)]
+        vals = [v for v in vals if isinstance(v, (int, float))]
+        return sum(vals) if vals else None
+    hist = [h for h in load_json(ACCOUNT_FILE, []) if h.get("followers") is not None]
+    f_now = hist[-1]["followers"] if hist else None
+    f_old = next((h["followers"] for h in reversed(hist) if dt.datetime.fromisoformat(h["at"]) < last_mon), None)
+    fmt = lambda v: "—" if v is None else str(v)  # noqa: E731
+    L = [f"## 🗓 先週のまとめ（{last_mon.month}/{last_mon.day}〜{(mon - dt.timedelta(days=1)).month}/{(mon - dt.timedelta(days=1)).day}）", ""]
+    L += [f"- 投稿：{len(wk)}件（リール {reels}・カルーセル {len(wk) - reels}）"]
+    r, rn, rp = tot(last_mon, "reach"), tot(last_mon, "reach_non_follower"), tot(last_mon - dt.timedelta(days=7), "reach")
+    L += [f"- 届いた人数（アカウント全体）：{fmt(r)}人（うちフォロワー以外 {fmt(rn)}人）　前の週 {fmt(rp)}人"]
+    L += [f"- プロフィールを見た人：{fmt(tot(last_mon, 'profile_views'))}人"]
+    if f_now is not None:
+        diff = "" if f_old is None else f"（{f_now - f_old:+d}）"
+        L += [f"- フォロワー：{f_now}人{diff}"]
+    best = max(wk, key=lambda p: (p.get("metrics") or {}).get("reach") or 0, default=None)
+    if best and (best.get("metrics") or {}).get("reach"):
+        L += [f"- 一番届いた投稿：[{best.get('title')}]({best.get('permalink')})（{best['metrics']['reach']}人）"]
+    if ins.get("vs_last_week"):
+        L += ["", ins["vs_last_week"]]
+    if ins.get("last_actions_review"):
+        L += ["", "**先週やることの振り返り：** " + ins["last_actions_review"]]
+    icon = {"奥さん": "👩", "Naoki": "🧑‍💻", "自動": "🤖"}
+    if ins.get("actions"):
+        L += ["", "## ✅ 今週やること", ""]
+        L += [f"- [ ] {icon.get(a.get('who'), '•')} **{a.get('who')}**：{a.get('what')}<br><sub>{a.get('why')}</sub>"
+              for a in ins["actions"]]
+    if ins.get("summary"):
+        L += ["", "<details><summary>Claude の考察</summary>", "", ins["summary"], "",
+              *[f"- {x}" for x in ins.get("findings", [])], "", "</details>"]
+    L += ["", "_毎週月曜にお届けします。詳しくはダッシュボードへ。_"]
+    return "\n".join(L)
+
+
 def find_or_create(state: dict) -> int:
     n = state.get("issue")
     if n:
@@ -151,6 +210,15 @@ def main():
     if new:
         gh.comment(n, "🔔 気になることがあります\n\n" + "\n".join(f"- {a}" for a in new))
     state["alerted"] = sorted(set(keys) | (seen & set(keys)))   # 解消したものは忘れる（再発したらまた知らせる）
+    # 週次まとめ：月曜（考察が今週できていれば）か、火曜以降でもまだならコメントする
+    now = now_jst()
+    week = now.strftime("%G-W%V")
+    gen = ((load_json(STRATEGY_FILE, {}).get("insights") or {}).get("generated_at") or "")
+    fresh = gen and dt.datetime.fromisoformat(gen) >= now - dt.timedelta(days=now.weekday(), hours=now.hour)
+    if state.get("digest_week") != week and now.hour >= 7 and (fresh or now.weekday() >= 1):
+        gh.comment(n, week_digest(posts, now))
+        state["digest_week"] = week
+        print("週次まとめをコメントしました")
     state["updated"] = now_jst().isoformat()
     state["alerts"] = al                 # ダッシュボードの「運用の状態」用
     save_json(BOARD_FILE, state)
