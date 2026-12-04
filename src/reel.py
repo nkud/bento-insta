@@ -40,9 +40,20 @@ def _frame(bg: Image.Image, fg: Image.Image, zoom: float) -> Image.Image:
     return out
 
 
+def _ffmpeg() -> str:
+    """ffmpeg の場所。GitHub の実行環境には入っていないので、pip の imageio-ffmpeg に同梱のものを使う。"""
+    exe = shutil.which("ffmpeg")
+    if exe:
+        return exe
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception as e:  # noqa: BLE001
+        raise RuntimeError(f"ffmpeg がありません（{e}）") from e
+
+
 def render(photo_jpeg: bytes, label_jpeg: bytes, seconds: float = 8.0) -> bytes:
-    if not shutil.which("ffmpeg"):
-        raise RuntimeError("ffmpeg がありません")
+    ffmpeg = _ffmpeg()
     a_bg, a_fg = _canvas(Image.open(io.BytesIO(photo_jpeg)))
     b_bg, b_fg = _canvas(Image.open(io.BytesIO(label_jpeg)))
     n = int(seconds * FPS)
@@ -50,7 +61,7 @@ def render(photo_jpeg: bytes, label_jpeg: bytes, seconds: float = 8.0) -> bytes:
     with tempfile.TemporaryDirectory() as d:
         out = f"{d}/reel.mp4"
         p = subprocess.Popen(
-            ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+            [ffmpeg, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
              "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
              "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-profile:v", "high", out],
             stdin=subprocess.PIPE)
