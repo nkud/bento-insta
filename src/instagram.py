@@ -89,7 +89,8 @@ class IG:
         params = {"audio_type": audio_type, "user_id": self.user_id}
         if query:
             params["search_query"] = query
-        return self.get("ig_audio", **params).get("data", [])
+        res = self.get("ig_audio", **params)
+        return res.get("audio") or res.get("data") or []
 
     # ---- 指標
     def media_fields(self, media_id: str) -> dict:
