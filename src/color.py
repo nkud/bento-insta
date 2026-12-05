@@ -29,12 +29,12 @@ def _white_balance(a: np.ndarray, strength: float) -> np.ndarray:
 def _levels(a: np.ndarray) -> np.ndarray:
     lum = a.mean(axis=2)
     lo, hi = np.percentile(lum, 0.5), np.percentile(lum, 99.5)
-    lo, hi = min(lo, 25), max(hi, 215)         # 伸ばしすぎない
+    lo, hi = min(lo, 12), max(hi, 240)         # 伸ばしすぎない（白飛び・明るくしすぎを防ぐ）
     a = (a - lo) * (255 / max(hi - lo, 1))
-    # 暗い写真は中間調を持ち上げる（平均明るさが 125 に近づくように、上限つき）
+    # かなり暗い写真だけ、中間調を少し持ち上げる（上限つき。明るい写真はそのまま）
     m = np.clip(a, 0, 255).mean() / 255
-    if m < 0.47:
-        gamma = np.clip(np.log(0.49) / np.log(max(m, 0.05)), 0.75, 1.0)
+    if m < 0.38:
+        gamma = np.clip(np.log(0.42) / np.log(max(m, 0.05)), 0.9, 1.0)
         a = 255 * (np.clip(a, 0, 255) / 255) ** gamma
     return a
 

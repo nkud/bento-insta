@@ -87,8 +87,8 @@ def food_pop(a: np.ndarray, m: np.ndarray, strength: float = 1.0) -> np.ndarray:
     hsv[..., 1] = np.clip(sat + 0.24 * strength * sat * (1 - sat), 0, 1)        # 鮮やかさ（鮮やかな色は控えめ）
     y = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
     lum = y.mean(axis=2, keepdims=True)
-    y = y + 0.07 * strength * np.clip((lum - 0.6) / 0.4, 0, 1) * (1 - y)     # つや
-    y = y * (1 + strength * np.array([0.05, 0.02, -0.02]))                   # 暖かみ・少し明るく
+    y = y + 0.04 * strength * np.clip((lum - 0.7) / 0.3, 0, 1) * (1 - y)     # つや（明るくしすぎない程度）
+    y = y * (1 + strength * np.array([0.02, 0.0, -0.02]))                    # 暖かみだけ（明るさは変えない）
     return (x * (1 - w) + np.clip(y, 0, 1) * w) * 255
 
 
