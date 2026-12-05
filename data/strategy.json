@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-04T09:45:25.545930+09:00",
-  "n_posts": 6,
+  "updated_at": "2026-12-05T10:48:04.285805+09:00",
+  "n_posts": 7,
   "learning_active": false,
   "experiments": {
     "format": {
       "status": "paused",
       "winner": null,
-      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 0 で、10 に届くまで実験は止めています。",
+      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 1 で、10 に届くまで実験は止めています。",
       "arms": {
         "carousel": {
           "n": 0,
@@ -31,10 +31,10 @@
     "hashtag_count": {
       "status": "paused",
       "winner": null,
-      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 0 で、10 に届くまで実験は止めています。",
+      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 1 で、10 に届くまで実験は止めています。",
       "arms": {
         "3": {
-          "n": 0,
+          "n": 1,
           "reach": 0.0,
           "actions": 0.0,
           "rate": 0.25,
@@ -56,7 +56,7 @@
     "title_style": {
       "status": "paused",
       "winner": null,
-      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 0 で、10 に届くまで実験は止めています。",
+      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 1 で、10 に届くまで実験は止めています。",
       "arms": {
         "kakko": {
           "n": 1,
@@ -68,7 +68,7 @@
           "p_best": 0.329
         },
         "plain": {
-          "n": 5,
+          "n": 6,
           "reach": 3.0,
           "actions": 0.0,
           "rate": 0.25,
@@ -90,10 +90,10 @@
     "caption_length": {
       "status": "paused",
       "winner": null,
-      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 0 で、10 に届くまで実験は止めています。",
+      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 1 で、10 に届くまで実験は止めています。",
       "arms": {
         "short": {
-          "n": 1,
+          "n": 2,
           "reach": 1.0,
           "actions": 0.0,
           "rate": 0.25,
@@ -115,10 +115,10 @@
     "pen": {
       "status": "paused",
       "winner": null,
-      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 0 で、10 に届くまで実験は止めています。",
+      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 1 で、10 に届くまで実験は止めています。",
       "arms": {
         "marker": {
-          "n": 2,
+          "n": 3,
           "reach": 1.0,
           "actions": 0.0,
           "rate": 0.25,
@@ -140,11 +140,11 @@
   },
   "prior_rate": 0.0,
   "paused": true,
-  "recent_median_reach": 0,
+  "recent_median_reach": 1,
   "groups": {
     "title_style": {
       "plain": {
-        "n": 5,
+        "n": 6,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -161,7 +161,7 @@
         "likes_mean": 0.0
       },
       "marker": {
-        "n": 2,
+        "n": 3,
         "mean": 0.0,
         "likes_mean": 0.0
       }
@@ -173,7 +173,7 @@
         "likes_mean": 0.0
       },
       "short": {
-        "n": 2,
+        "n": 3,
         "mean": 0.0,
         "likes_mean": 0.0
       }
@@ -185,14 +185,14 @@
         "likes_mean": 0.0
       },
       "3": {
-        "n": 2,
+        "n": 3,
         "mean": 0.0,
         "likes_mean": 0.0
       }
     },
     "main": {
       "fish": {
-        "n": 1,
+        "n": 2,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -217,11 +217,16 @@
         "n": 1,
         "mean": 0.0,
         "likes_mean": 0.0
+      },
+      "colorful": {
+        "n": 1,
+        "mean": 0.0,
+        "likes_mean": 0.0
       }
     },
     "dish_count": {
       "6品以上": {
-        "n": 5,
+        "n": 6,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -248,7 +253,7 @@
         "likes_mean": 0.0
       },
       "火": {
-        "n": 1,
+        "n": 2,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -278,19 +283,31 @@
         "n": 2,
         "mean": 0.0,
         "likes_mean": 0.0
+      },
+      "夜 18-21時": {
+        "n": 1,
+        "mean": 0.0,
+        "likes_mean": 0.0
+      }
+    },
+    "format": {
+      "carousel": {
+        "n": 1,
+        "mean": 0.0,
+        "likes_mean": 0.0
       }
     }
   },
   "hashtags": [
     {
       "tag": "#在宅だんな弁当",
-      "n": 6,
+      "n": 7,
       "mean": 0.0,
       "lift": 0.0
     },
     {
       "tag": "#わっぱ弁当",
-      "n": 6,
+      "n": 7,
       "mean": 0.0,
       "lift": 0.0
     }
