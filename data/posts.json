@@ -1760,9 +1760,133 @@
     "drive_file_id": "1Ff5HxUCOTiTun_qf1jNktusfAFFAgS4w",
     "drive_name": "IMG_1888.JPG",
     "drive_created": "2026-12-06T01:30:31.748Z",
-    "attempts": 2,
+    "attempts": 3,
     "drive_description": null,
     "status": "failed",
     "error": "お弁当の写真ではないと判定されました"
+  },
+  {
+    "drive_file_id": "1fzZE5lhpF__ysCfTEzCthh7ORkVTzfbT",
+    "drive_name": "IMG_1895.HEIC",
+    "drive_created": "2026-12-06T15:03:25.245Z",
+    "attempts": 1,
+    "drive_description": null,
+    "memo": "",
+    "title": "野菜の肉巻き弁当",
+    "analysis": {
+      "is_bento": true,
+      "title": "野菜の肉巻き弁当",
+      "bento_bbox": {
+        "x0": 0.24,
+        "y0": 0.22,
+        "x1": 0.81,
+        "y1": 0.78
+      },
+      "dishes": [
+        {
+          "name": "白ご飯",
+          "x": 0.5,
+          "y": 0.29
+        },
+        {
+          "name": "サニーレタス",
+          "x": 0.56,
+          "y": 0.37
+        },
+        {
+          "name": "ウインナー",
+          "x": 0.31,
+          "y": 0.46,
+          "note": "切り込み入り"
+        },
+        {
+          "name": "だし巻き卵",
+          "x": 0.44,
+          "y": 0.49,
+          "note": "ちくわ入り"
+        },
+        {
+          "name": "野菜の肉巻き",
+          "x": 0.67,
+          "y": 0.58,
+          "note": "にんじんとじゃがいも"
+        },
+        {
+          "name": "ちくわと青菜和え",
+          "x": 0.43,
+          "y": 0.62
+        },
+        {
+          "name": "さつまいも",
+          "x": 0.46,
+          "y": 0.7,
+          "note": "薄焼き卵巻き風"
+        }
+      ],
+      "main": "meat",
+      "tone": "brown",
+      "box": "1段（オレンジ色のプラ容器）",
+      "highlights": [
+        "にんじんの断面が鮮やかな肉巻き",
+        "ふんわり黄色いだし巻き卵",
+        "レタスの緑でボリューム感アップ",
+        "ぎっしり詰めた満足感"
+      ],
+      "prep": {
+        "night": [
+          "野菜の肉巻き（巻いて冷蔵）",
+          "だし巻き卵",
+          "ちくわと青菜和え"
+        ],
+        "morning": [
+          "野菜の肉巻きを焼く",
+          "ウインナーを焼く",
+          "さつまいもを詰める"
+        ],
+        "stock": [
+          {
+            "name": "だし巻き卵",
+            "keep": "冷蔵2日"
+          },
+          {
+            "name": "ちくわと青菜和え",
+            "keep": "冷蔵1日"
+          }
+        ],
+        "tip": "肉巻きは前の晩に巻いておけば朝は焼くだけ。レタスを仕切りにすると味移りも防げます。"
+      }
+    },
+    "variant": {
+      "format": "reel",
+      "hashtag_count": 5,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker",
+      "finish": "none"
+    },
+    "variant_planned": {
+      "format": "reel",
+      "hashtag_count": 5,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker",
+      "finish": "none"
+    },
+    "caption": "野菜の肉巻き弁当\n☆白ご飯\n☆サニーレタス\n☆ウインナー\n☆だし巻き卵\n☆野菜の肉巻き\n☆ちくわと青菜和え\n☆さつまいも\n\nにんじんの断面がきれいな野菜の肉巻きと、ふわふわ黄色のだし巻き卵だよ。レタスの緑でボリュームも出して、今日も在宅おつかれさま🍱\n\n#在宅だんな弁当\n#わっぱ弁当\n#野菜の肉巻き\n#だし巻き卵\n#お弁当記録",
+    "image_urls": [
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261207-052652-1fzZE5lh-1.jpg",
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261207-052652-1fzZE5lh-2.jpg"
+    ],
+    "error": null,
+    "video_url": "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261207-052652-1fzZE5lh-reel.mp4",
+    "audio": {
+      "id": "575540251727821",
+      "title": "This Christmas Eve",
+      "artist": "Daria Novo",
+      "query": "cozy",
+      "preview": null
+    },
+    "issue_number": 13,
+    "status": "draft"
   }
 ]
