@@ -6,14 +6,12 @@
     "ac46502febcb",
     "bc9990a7873a"
   ],
-  "updated": "2026-12-07T11:31:27.312184+09:00",
+  "updated": "2026-12-07T21:49:25.022468+09:00",
   "alerts": [
     "⚠️ 写真 IMG_1888.JPG の下書き作成に失敗しています: お弁当の写真ではないと判定されました",
     "📉 直近5件の投稿が、どれも1人以下にしか届いていません（投稿1日後のリーチ）。週次まとめの『今週やること』を試してください",
     "🌱 2週間フォロワーが増えていません（1人）",
-    "❌ 処理「お弁当の下書きを作成・予約投稿」が失敗しました（https://github.com/nkud/bento-insta/actions/runs/47697595467）",
-    "❌ 処理「お弁当の下書きを作成・予約投稿」が失敗しました（https://github.com/nkud/bento-insta/actions/runs/47646718002）",
-    "❌ 処理「お弁当の下書きを作成・予約投稿」が失敗しました（https://github.com/nkud/bento-insta/actions/runs/47602421809）"
+    "❌ 処理「お弁当の下書きを作成・予約投稿」が失敗しました（https://github.com/nkud/bento-insta/actions/runs/47697595467）"
   ],
   "digest_week": "2026-W50"
 }
