@@ -243,8 +243,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 185.2,
-      "collected_at": "2026-12-06T09:57:42.082700+09:00"
+      "age_hours": 209.5,
+      "collected_at": "2026-12-07T10:11:21.683835+09:00"
     },
     "snapshots": {
       "24": {
@@ -404,8 +404,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 264.3,
-      "collected_at": "2026-12-06T09:57:42.082700+09:00"
+      "age_hours": 288.5,
+      "collected_at": "2026-12-07T10:11:21.683835+09:00"
     },
     "snapshots": {
       "24": {
@@ -567,8 +567,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 201.9,
-      "collected_at": "2026-12-06T09:57:42.082700+09:00"
+      "age_hours": 226.2,
+      "collected_at": "2026-12-07T10:11:21.683835+09:00"
     },
     "snapshots": {
       "24": {
@@ -739,8 +739,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 235.5,
-      "collected_at": "2026-12-06T09:57:42.082700+09:00"
+      "age_hours": 259.7,
+      "collected_at": "2026-12-07T10:11:21.683835+09:00"
     },
     "snapshots": {
       "24": {
@@ -907,8 +907,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 284.2,
-      "collected_at": "2026-12-06T09:57:42.082700+09:00"
+      "age_hours": 308.4,
+      "collected_at": "2026-12-07T10:11:21.683835+09:00"
     },
     "snapshots": {
       "24": {
@@ -1084,8 +1084,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 142.0,
-      "collected_at": "2026-12-06T09:57:42.082700+09:00"
+      "age_hours": 166.2,
+      "collected_at": "2026-12-07T10:11:21.683835+09:00"
     },
     "snapshots": {
       "24": {
@@ -1250,8 +1250,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 88.0,
-      "collected_at": "2026-12-06T09:57:42.082700+09:00"
+      "age_hours": 112.2,
+      "collected_at": "2026-12-07T10:11:21.683835+09:00"
     },
     "snapshots": {
       "24": {
@@ -1413,8 +1413,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 112.0,
-      "collected_at": "2026-12-06T09:57:42.082700+09:00"
+      "age_hours": 136.2,
+      "collected_at": "2026-12-07T10:11:21.683835+09:00"
     },
     "snapshots": {
       "24": {
@@ -1579,12 +1579,12 @@
       "saved": 0,
       "shares": 0,
       "reach": 1,
-      "views": 4,
+      "views": 5,
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 70.0,
-      "collected_at": "2026-12-06T09:57:42.082700+09:00"
+      "age_hours": 94.2,
+      "collected_at": "2026-12-07T10:11:21.683835+09:00"
     },
     "snapshots": {
       "24": {
@@ -1599,6 +1599,19 @@
         "profile_visits": 0,
         "age_hours": 46.8,
         "collected_at": "2026-12-05T10:47:29.901752+09:00"
+      },
+      "72": {
+        "likes": 0,
+        "comments": 0,
+        "saved": 0,
+        "shares": 0,
+        "reach": 1,
+        "views": 5,
+        "total_interactions": 0,
+        "follows": 0,
+        "profile_visits": 0,
+        "age_hours": 94.2,
+        "collected_at": "2026-12-07T10:11:21.683835+09:00"
       }
     },
     "caption_posted": "エビマヨ弁当\n☆エビマヨ\n☆白ご飯\n☆レタス\n☆卵焼き\n☆ひじき煮\n☆しらすほうれん草\n☆ツナマカロニ\n☆チーズソーセージ\n\n今日も在宅おつかれさま、副菜もしっかり食べてね🍱\n\n#在宅だんな弁当\n#わっぱ弁当\n#エビマヨ"
@@ -1733,12 +1746,12 @@
       "saved": 0,
       "shares": 0,
       "reach": 1,
-      "views": 2,
+      "views": 3,
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 46.0,
-      "collected_at": "2026-12-06T09:57:42.082700+09:00"
+      "age_hours": 70.2,
+      "collected_at": "2026-12-07T10:11:21.683835+09:00"
     },
     "snapshots": {
       "24": {
