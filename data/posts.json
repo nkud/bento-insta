@@ -1915,5 +1915,128 @@
     ],
     "scheduled_at": null,
     "followers_at_post": 1
+  },
+  {
+    "drive_file_id": "1goV1VT4TcvFIj6LaByyzAkF-nBajuqBf",
+    "drive_name": "IMG_1914.HEIC",
+    "drive_created": "2026-12-07T12:45:57.436Z",
+    "attempts": 1,
+    "drive_description": null,
+    "memo": "",
+    "title": "鶏の唐揚げ弁当",
+    "analysis": {
+      "is_bento": true,
+      "title": "鶏の唐揚げ弁当",
+      "bento_bbox": {
+        "x0": 0.17,
+        "y0": 0.19,
+        "x1": 0.84,
+        "y1": 0.86
+      },
+      "dishes": [
+        {
+          "name": "白ご飯",
+          "x": 0.5,
+          "y": 0.3
+        },
+        {
+          "name": "鶏の唐揚げ",
+          "x": 0.6,
+          "y": 0.46,
+          "note": "こんがり2個"
+        },
+        {
+          "name": "卵焼き",
+          "x": 0.36,
+          "y": 0.67
+        },
+        {
+          "name": "にんじんラペ",
+          "x": 0.64,
+          "y": 0.63,
+          "note": "カップ入り"
+        },
+        {
+          "name": "ブロッコリー",
+          "x": 0.62,
+          "y": 0.74
+        },
+        {
+          "name": "ウインナー",
+          "x": 0.36,
+          "y": 0.78,
+          "note": "タコ風に飾り切り"
+        },
+        {
+          "name": "ミニトマト",
+          "x": 0.28,
+          "y": 0.57
+        }
+      ],
+      "main": "meat",
+      "tone": "brown",
+      "box": "1段（オーバル型の弁当箱）",
+      "highlights": [
+        "こんがり揚げた唐揚げがボリューム満点",
+        "黄色の卵焼きと赤いミニトマトで彩りアップ",
+        "ブロッコリーとにんじんで野菜もしっかり"
+      ],
+      "prep": {
+        "night": [
+          "唐揚げの下味つけ",
+          "にんじんラペ",
+          "ブロッコリーを茹でる"
+        ],
+        "morning": [
+          "唐揚げを揚げる",
+          "卵焼き",
+          "ウインナーを焼く",
+          "ミニトマトを詰める"
+        ],
+        "stock": [
+          {
+            "name": "にんじんラペ",
+            "keep": "冷蔵3日"
+          },
+          {
+            "name": "唐揚げ（下味冷凍）",
+            "keep": "冷凍2週間"
+          }
+        ],
+        "tip": "唐揚げは下味をつけて冷凍しておくと朝は揚げるだけ。しっかり冷ましてから詰めましょう。"
+      }
+    },
+    "variant": {
+      "format": "reel",
+      "hashtag_count": 5,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker",
+      "finish": "none"
+    },
+    "variant_planned": {
+      "format": "reel",
+      "hashtag_count": 5,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker",
+      "finish": "none"
+    },
+    "caption": "鶏の唐揚げ弁当\n☆白ご飯\n☆鶏の唐揚げ\n☆卵焼き\n☆にんじんラペ\n☆ブロッコリー\n☆ウインナー\n☆ミニトマト\n\n在宅旦那さんへの平日弁当、鶏の唐揚げ弁当だよ。こんがり唐揚げに卵焼きとミニトマトで彩りもばっちり、今日も在宅おつかれさま🍱\n\n#在宅だんな弁当\n#わっぱ弁当\n#鶏の唐揚げ弁当\n#唐揚げ弁当\n#お弁当記録",
+    "image_urls": [
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261207-221319-1goV1VT4-1.jpg",
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261207-221319-1goV1VT4-2.jpg"
+    ],
+    "error": null,
+    "video_url": "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261207-221319-1goV1VT4-reel.mp4",
+    "audio": {
+      "id": "150504705576125",
+      "title": "Quirky Bossa (Vocals)",
+      "artist": "Scott Dugdale",
+      "query": "lofi",
+      "preview": null
+    },
+    "issue_number": 14,
+    "status": "draft"
   }
 ]
