@@ -243,8 +243,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 209.5,
-      "collected_at": "2026-12-07T10:11:21.683835+09:00"
+      "age_hours": 238.7,
+      "collected_at": "2026-12-08T15:26:48.829730+09:00"
     },
     "snapshots": {
       "24": {
@@ -404,8 +404,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 288.5,
-      "collected_at": "2026-12-07T10:11:21.683835+09:00"
+      "age_hours": 317.8,
+      "collected_at": "2026-12-08T15:26:48.829730+09:00"
     },
     "snapshots": {
       "24": {
@@ -567,8 +567,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 226.2,
-      "collected_at": "2026-12-07T10:11:21.683835+09:00"
+      "age_hours": 255.4,
+      "collected_at": "2026-12-08T15:26:48.829730+09:00"
     },
     "snapshots": {
       "24": {
@@ -739,8 +739,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 259.7,
-      "collected_at": "2026-12-07T10:11:21.683835+09:00"
+      "age_hours": 289.0,
+      "collected_at": "2026-12-08T15:26:48.829730+09:00"
     },
     "snapshots": {
       "24": {
@@ -907,8 +907,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 308.4,
-      "collected_at": "2026-12-07T10:11:21.683835+09:00"
+      "age_hours": 337.7,
+      "collected_at": "2026-12-08T15:26:48.829730+09:00"
     },
     "snapshots": {
       "24": {
@@ -1084,8 +1084,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 166.2,
-      "collected_at": "2026-12-07T10:11:21.683835+09:00"
+      "age_hours": 195.4,
+      "collected_at": "2026-12-08T15:26:48.829730+09:00"
     },
     "snapshots": {
       "24": {
@@ -1113,6 +1113,19 @@
         "profile_visits": 0,
         "age_hours": 89.2,
         "collected_at": "2026-12-04T05:11:01.043968+09:00"
+      },
+      "168": {
+        "likes": 0,
+        "comments": 0,
+        "saved": 0,
+        "shares": 0,
+        "reach": 0,
+        "views": 0,
+        "total_interactions": 0,
+        "follows": 0,
+        "profile_visits": 0,
+        "age_hours": 195.4,
+        "collected_at": "2026-12-08T15:26:48.829730+09:00"
       }
     },
     "caption_posted": "豚の焼き肉のタレ弁当\n☆焼き肉のタレ\n☆ごはん\n☆エビ炒め\n☆卵焼き\n☆豆苗とちくわのナムル\n☆さつまいもの春巻き\n☆ひじき\n\n今日は豚肉を焼き肉のままタレで絡めただけ!簡単弁当🍱\n\n#在宅だんな弁当\n#わっぱ弁当\n#生姜焼き弁当\n#お弁当記録"
@@ -1250,8 +1263,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 112.2,
-      "collected_at": "2026-12-07T10:11:21.683835+09:00"
+      "age_hours": 141.4,
+      "collected_at": "2026-12-08T15:26:48.829730+09:00"
     },
     "snapshots": {
       "24": {
@@ -1413,8 +1426,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 136.2,
-      "collected_at": "2026-12-07T10:11:21.683835+09:00"
+      "age_hours": 165.4,
+      "collected_at": "2026-12-08T15:26:48.829730+09:00"
     },
     "snapshots": {
       "24": {
@@ -1583,8 +1596,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 94.2,
-      "collected_at": "2026-12-07T10:11:21.683835+09:00"
+      "age_hours": 123.4,
+      "collected_at": "2026-12-08T15:26:48.829730+09:00"
     },
     "snapshots": {
       "24": {
@@ -1750,8 +1763,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 70.2,
-      "collected_at": "2026-12-07T10:11:21.683835+09:00"
+      "age_hours": 99.4,
+      "collected_at": "2026-12-08T15:26:48.829730+09:00"
     },
     "snapshots": {
       "24": {
@@ -1766,6 +1779,19 @@
         "profile_visits": 0,
         "age_hours": 46.0,
         "collected_at": "2026-12-06T09:57:42.082700+09:00"
+      },
+      "72": {
+        "likes": 0,
+        "comments": 0,
+        "saved": 0,
+        "shares": 0,
+        "reach": 1,
+        "views": 3,
+        "total_interactions": 0,
+        "follows": 0,
+        "profile_visits": 0,
+        "age_hours": 99.4,
+        "collected_at": "2026-12-08T15:26:48.829730+09:00"
       }
     }
   },
@@ -1914,7 +1940,21 @@
       "#お弁当記録"
     ],
     "scheduled_at": null,
-    "followers_at_post": 1
+    "followers_at_post": 1,
+    "metrics": {
+      "likes": 0,
+      "comments": 0,
+      "saved": 0,
+      "shares": 0,
+      "reach": 105,
+      "views": 126,
+      "total_interactions": 0,
+      "follows": null,
+      "profile_visits": null,
+      "age_hours": 17.6,
+      "collected_at": "2026-12-08T15:26:48.829730+09:00"
+    },
+    "snapshots": {}
   },
   {
     "drive_file_id": "1goV1VT4TcvFIj6LaByyzAkF-nBajuqBf",

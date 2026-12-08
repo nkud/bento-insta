@@ -94,5 +94,16 @@
     "accounts_engaged": 0,
     "profile_links_taps": 0,
     "followers": 1
+  },
+  {
+    "date": "2026-12-07",
+    "reach": 105,
+    "reach_non_follower": 105,
+    "views": 116,
+    "views_non_follower": 116,
+    "profile_views": 1,
+    "accounts_engaged": 0,
+    "profile_links_taps": 0,
+    "followers": 1
   }
 ]
