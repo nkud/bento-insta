@@ -2030,13 +2030,14 @@
     "error": null,
     "video_url": "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261207-221319-1goV1VT4-reel.mp4",
     "issue_number": 14,
-    "status": "draft",
+    "status": "scheduled",
     "audio": {
       "id": "1890086947747170",
       "title": "Morning Date",
       "artist": "The Poison Oaks",
       "query": "morning",
       "preview": null
-    }
+    },
+    "scheduled_at": "2026-12-08T18:00:00+09:00"
   }
 ]
