@@ -2070,7 +2070,7 @@
     "error": null,
     "video_url": "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261207-221319-1goV1VT4-reel.mp4",
     "issue_number": 14,
-    "status": "scheduled",
+    "status": "posted",
     "audio": {
       "id": "1890086947747170",
       "title": "Morning Date",
@@ -2078,6 +2078,21 @@
       "query": "morning",
       "preview": null
     },
-    "scheduled_at": "2026-12-08T18:00:00+09:00"
+    "scheduled_at": null,
+    "scheduled_for": "2026-12-08T18:00:00+09:00",
+    "delay_min": 0.8,
+    "ig_media_id": "17879974263588081",
+    "permalink": "https://www.instagram.com/reel/DgrodA3GNKq/",
+    "posted_at": "2026-12-08T18:00:45.253521+09:00",
+    "caption_edited": false,
+    "caption_posted": "鶏の唐揚げ弁当\n☆白ご飯\n☆鶏の唐揚げ\n☆卵焼き\n☆にんじんラペ\n☆ブロッコリー\n☆ウインナー\n☆ミニトマト\n\n在宅旦那さんへの平日弁当、鶏の唐揚げ弁当だよ。こんがり唐揚げに卵焼きとミニトマトで彩りもばっちり、今日も在宅おつかれさま🍱\n\n#在宅だんな弁当\n#わっぱ弁当\n#鶏の唐揚げ弁当\n#唐揚げ弁当\n#お弁当記録",
+    "hashtags": [
+      "#在宅だんな弁当",
+      "#わっぱ弁当",
+      "#鶏の唐揚げ弁当",
+      "#唐揚げ弁当",
+      "#お弁当記録"
+    ],
+    "followers_at_post": 1
   }
 ]
