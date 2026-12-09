@@ -2094,5 +2094,130 @@
       "#お弁当記録"
     ],
     "followers_at_post": 1
+  },
+  {
+    "drive_file_id": "1hlYREyEcA-N0cB0yfFgtBCZBTioadXFJ",
+    "drive_name": "IMG_1918.HEIC",
+    "drive_created": "2026-12-08T22:17:34.079Z",
+    "attempts": 1,
+    "drive_description": null,
+    "memo": "",
+    "title": "豚バラ焼き肉弁当",
+    "analysis": {
+      "is_bento": true,
+      "title": "豚バラ焼き肉弁当",
+      "bento_bbox": {
+        "x0": 0.16,
+        "y0": 0.18,
+        "x1": 0.91,
+        "y1": 0.88
+      },
+      "dishes": [
+        {
+          "name": "豚バラ焼き",
+          "note": "ごまをふって",
+          "x": 0.6,
+          "y": 0.42
+        },
+        {
+          "name": "白ご飯",
+          "note": "レタス敷き",
+          "x": 0.5,
+          "y": 0.27
+        },
+        {
+          "name": "豆苗とちくわ",
+          "note": "和え物",
+          "x": 0.3,
+          "y": 0.68
+        },
+        {
+          "name": "厚焼き卵",
+          "note": "ちくわ入り",
+          "x": 0.51,
+          "y": 0.6
+        },
+        {
+          "name": "ウインナー",
+          "x": 0.8,
+          "y": 0.62
+        },
+        {
+          "name": "にんじんナムル",
+          "x": 0.47,
+          "y": 0.73
+        },
+        {
+          "name": "さつまいも",
+          "note": "黒ごまのせ",
+          "x": 0.62,
+          "y": 0.8
+        }
+      ],
+      "main": "meat",
+      "tone": "brown",
+      "box": "小判型の1段弁当箱",
+      "highlights": [
+        "ごまをふったボリューム満点の豚バラ",
+        "黄色い卵焼きとにんじんの彩り",
+        "レタスの緑がアクセント",
+        "ご飯の上に肉をのせたがっつり感"
+      ],
+      "prep": {
+        "night": [
+          "にんじんナムル",
+          "豆苗とちくわの和え物",
+          "さつまいも"
+        ],
+        "morning": [
+          "豚バラ焼き",
+          "厚焼き卵",
+          "ウインナー"
+        ],
+        "stock": [
+          {
+            "name": "にんじんナムル",
+            "keep": "冷蔵2日"
+          },
+          {
+            "name": "さつまいも",
+            "keep": "冷蔵2日"
+          }
+        ],
+        "tip": "副菜は前の晩に仕込み、朝は肉と卵を焼くだけ。レタスを敷くとご飯に肉汁が染みにくいです。"
+      }
+    },
+    "variant": {
+      "format": "reel",
+      "hashtag_count": 5,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker",
+      "finish": "none"
+    },
+    "variant_planned": {
+      "format": "reel",
+      "hashtag_count": 5,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker",
+      "finish": "none"
+    },
+    "caption": "豚バラ焼き肉弁当\n☆豚バラ焼き\n☆白ご飯\n☆豆苗とちくわ\n☆厚焼き卵\n☆ウインナー\n☆にんじんナムル\n☆さつまいも\n\nごまをふった豚バラをご飯にドンと乗せたよ。卵焼きとにんじんの黄色もきれい、今日も在宅おつかれさま🍱\n\n#在宅だんな弁当\n#わっぱ弁当\n#豚バラ焼き肉弁当\n#厚焼き卵\n#旦那弁当",
+    "image_urls": [
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261209-101807-1hlYREyE-1.jpg",
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261209-101807-1hlYREyE-2.jpg"
+    ],
+    "error": null,
+    "video_url": "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261209-101807-1hlYREyE-reel.mp4",
+    "audio": {
+      "id": "1306182447106148",
+      "title": "Yummy (Reels Sound - Listicle)",
+      "artist": "POTG",
+      "query": "lunch",
+      "preview": null
+    },
+    "issue_number": 15,
+    "status": "draft"
   }
 ]
