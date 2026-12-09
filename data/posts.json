@@ -243,8 +243,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 238.7,
-      "collected_at": "2026-12-08T15:26:48.829730+09:00"
+      "age_hours": 260.4,
+      "collected_at": "2026-12-09T13:06:55.565621+09:00"
     },
     "snapshots": {
       "24": {
@@ -404,8 +404,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 317.8,
-      "collected_at": "2026-12-08T15:26:48.829730+09:00"
+      "age_hours": 339.4,
+      "collected_at": "2026-12-09T13:06:55.565621+09:00"
     },
     "snapshots": {
       "24": {
@@ -567,8 +567,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 255.4,
-      "collected_at": "2026-12-08T15:26:48.829730+09:00"
+      "age_hours": 277.1,
+      "collected_at": "2026-12-09T13:06:55.565621+09:00"
     },
     "snapshots": {
       "24": {
@@ -739,8 +739,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 289.0,
-      "collected_at": "2026-12-08T15:26:48.829730+09:00"
+      "age_hours": 310.6,
+      "collected_at": "2026-12-09T13:06:55.565621+09:00"
     },
     "snapshots": {
       "24": {
@@ -907,8 +907,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 337.7,
-      "collected_at": "2026-12-08T15:26:48.829730+09:00"
+      "age_hours": 359.4,
+      "collected_at": "2026-12-09T13:06:55.565621+09:00"
     },
     "snapshots": {
       "24": {
@@ -1084,8 +1084,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 195.4,
-      "collected_at": "2026-12-08T15:26:48.829730+09:00"
+      "age_hours": 217.1,
+      "collected_at": "2026-12-09T13:06:55.565621+09:00"
     },
     "snapshots": {
       "24": {
@@ -1263,8 +1263,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 141.4,
-      "collected_at": "2026-12-08T15:26:48.829730+09:00"
+      "age_hours": 163.1,
+      "collected_at": "2026-12-09T13:06:55.565621+09:00"
     },
     "snapshots": {
       "24": {
@@ -1426,8 +1426,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 165.4,
-      "collected_at": "2026-12-08T15:26:48.829730+09:00"
+      "age_hours": 187.1,
+      "collected_at": "2026-12-09T13:06:55.565621+09:00"
     },
     "snapshots": {
       "24": {
@@ -1455,6 +1455,19 @@
         "profile_visits": 0,
         "age_hours": 88.8,
         "collected_at": "2026-12-05T10:47:29.901752+09:00"
+      },
+      "168": {
+        "likes": 0,
+        "comments": 0,
+        "saved": 0,
+        "shares": 0,
+        "reach": 0,
+        "views": 0,
+        "total_interactions": 0,
+        "follows": 0,
+        "profile_visits": 0,
+        "age_hours": 187.1,
+        "collected_at": "2026-12-09T13:06:55.565621+09:00"
       }
     },
     "caption_posted": "焼き鮭弁当\n☆焼き鮭\n☆白ごはん\n☆卵焼き\n☆ブロッコリーサラダ\n☆にんじんのナムル\n☆ウインナー\n\n鮭のオレンジが映える焼き鮭弁当だよ🐟 レタスでごはんと仕切って彩りよく詰めました。今日も在宅おつかれさま\n\n#在宅だんな弁当\n#わっぱ弁当\n#焼き鮭弁当"
@@ -1596,8 +1609,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 123.4,
-      "collected_at": "2026-12-08T15:26:48.829730+09:00"
+      "age_hours": 145.1,
+      "collected_at": "2026-12-09T13:06:55.565621+09:00"
     },
     "snapshots": {
       "24": {
@@ -1763,8 +1776,8 @@
       "total_interactions": 0,
       "follows": 0,
       "profile_visits": 0,
-      "age_hours": 99.4,
-      "collected_at": "2026-12-08T15:26:48.829730+09:00"
+      "age_hours": 121.1,
+      "collected_at": "2026-12-09T13:06:55.565621+09:00"
     },
     "snapshots": {
       "24": {
@@ -1946,15 +1959,29 @@
       "comments": 0,
       "saved": 0,
       "shares": 0,
-      "reach": 105,
+      "reach": 106,
       "views": 126,
       "total_interactions": 0,
       "follows": null,
       "profile_visits": null,
-      "age_hours": 17.6,
-      "collected_at": "2026-12-08T15:26:48.829730+09:00"
+      "age_hours": 39.2,
+      "collected_at": "2026-12-09T13:06:55.565621+09:00"
     },
-    "snapshots": {}
+    "snapshots": {
+      "24": {
+        "likes": 0,
+        "comments": 0,
+        "saved": 0,
+        "shares": 0,
+        "reach": 106,
+        "views": 126,
+        "total_interactions": 0,
+        "follows": null,
+        "profile_visits": null,
+        "age_hours": 39.2,
+        "collected_at": "2026-12-09T13:06:55.565621+09:00"
+      }
+    }
   },
   {
     "drive_file_id": "1goV1VT4TcvFIj6LaByyzAkF-nBajuqBf",
@@ -2093,7 +2120,21 @@
       "#唐揚げ弁当",
       "#お弁当記録"
     ],
-    "followers_at_post": 1
+    "followers_at_post": 1,
+    "metrics": {
+      "likes": 0,
+      "comments": 0,
+      "saved": 0,
+      "shares": 0,
+      "reach": 22,
+      "views": 26,
+      "total_interactions": 0,
+      "follows": null,
+      "profile_visits": null,
+      "age_hours": 19.1,
+      "collected_at": "2026-12-09T13:06:55.565621+09:00"
+    },
+    "snapshots": {}
   },
   {
     "drive_file_id": "1hlYREyEcA-N0cB0yfFgtBCZBTioadXFJ",
@@ -2234,6 +2275,20 @@
       "#厚焼き卵",
       "#旦那弁当"
     ],
-    "followers_at_post": 1
+    "followers_at_post": 1,
+    "metrics": {
+      "likes": 0,
+      "comments": 0,
+      "saved": 0,
+      "shares": 0,
+      "reach": 0,
+      "views": 0,
+      "total_interactions": 0,
+      "follows": null,
+      "profile_visits": null,
+      "age_hours": 1.1,
+      "collected_at": "2026-12-09T13:06:55.565621+09:00"
+    },
+    "snapshots": {}
   }
 ]
