@@ -2218,6 +2218,7 @@
       "preview": null
     },
     "issue_number": 15,
-    "status": "draft"
+    "status": "scheduled",
+    "scheduled_at": "2026-12-10T12:00:00+09:00"
   }
 ]
