@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-09T13:07:35.260810+09:00",
+  "updated_at": "2026-12-10T17:18:16.595847+09:00",
   "n_posts": 10,
   "learning_active": false,
   "experiments": {
     "format": {
-      "status": "paused",
+      "status": "active",
       "winner": null,
-      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 1 で、10 に届くまで実験は止めています。",
+      "why": "判定まで各パターンあと6件以上",
       "arms": {
         "carousel": {
           "n": 2,
@@ -29,9 +29,9 @@
       }
     },
     "hashtag_count": {
-      "status": "paused",
+      "status": "active",
       "winner": null,
-      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 1 で、10 に届くまで実験は止めています。",
+      "why": "判定まで各パターンあと4件以上",
       "arms": {
         "3": {
           "n": 2,
@@ -54,9 +54,9 @@
       }
     },
     "title_style": {
-      "status": "paused",
+      "status": "waiting",
       "winner": null,
-      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 1 で、10 に届くまで実験は止めています。",
+      "why": "順番待ち（同時に試すのは2つまで）",
       "arms": {
         "kakko": {
           "n": 1,
@@ -88,9 +88,9 @@
       }
     },
     "caption_length": {
-      "status": "paused",
+      "status": "waiting",
       "winner": null,
-      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 1 で、10 に届くまで実験は止めています。",
+      "why": "順番待ち（同時に試すのは2つまで）",
       "arms": {
         "short": {
           "n": 4,
@@ -113,9 +113,9 @@
       }
     },
     "pen": {
-      "status": "paused",
+      "status": "waiting",
       "winner": null,
-      "why": "1投稿のリーチ（投稿1日後、直近5件の中央値）が 1 で、10 に届くまで実験は止めています。",
+      "why": "順番待ち（同時に試すのは2つまで）",
       "arms": {
         "marker": {
           "n": 6,
@@ -139,8 +139,8 @@
     }
   },
   "prior_rate": 0.0,
-  "paused": true,
-  "recent_median_reach": 1,
+  "paused": false,
+  "recent_median_reach": 10,
   "groups": {
     "title_style": {
       "plain": {
