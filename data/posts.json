@@ -2344,5 +2344,118 @@
         "collected_at": "2026-12-10T17:17:22.043344+09:00"
       }
     }
+  },
+  {
+    "drive_file_id": "1DABYpVjhnlVeMXsGRgWqA7ZujaDjSTYh",
+    "drive_name": "IMG_1922.HEIC",
+    "drive_created": "2026-12-10T09:35:49.603Z",
+    "attempts": 1,
+    "drive_description": null,
+    "memo": "",
+    "title": "エビマヨ弁当",
+    "analysis": {
+      "is_bento": true,
+      "title": "エビマヨ弁当",
+      "bento_bbox": {
+        "x0": 0.18,
+        "y0": 0.19,
+        "x1": 0.82,
+        "y1": 0.84
+      },
+      "dishes": [
+        {
+          "name": "白ご飯",
+          "x": 0.5,
+          "y": 0.28
+        },
+        {
+          "name": "エビマヨ",
+          "x": 0.52,
+          "y": 0.46,
+          "note": "パセリ添え"
+        },
+        {
+          "name": "卵焼き",
+          "x": 0.35,
+          "y": 0.58
+        },
+        {
+          "name": "ウインナー",
+          "x": 0.62,
+          "y": 0.67,
+          "note": "切り込み入り"
+        },
+        {
+          "name": "ちくわと豆苗和え",
+          "x": 0.36,
+          "y": 0.72
+        },
+        {
+          "name": "ミニトマト",
+          "x": 0.58,
+          "y": 0.77
+        },
+        {
+          "name": "レタス",
+          "x": 0.66,
+          "y": 0.5
+        }
+      ],
+      "main": "fish",
+      "tone": "other",
+      "box": "プラ容器（小判形・1段）",
+      "highlights": [
+        "ぷりぷりエビマヨのオレンジ色が主役",
+        "ふんわり黄色の卵焼き",
+        "ミニトマトの赤とレタスの緑で彩りアップ",
+        "お花のように切り込みを入れたウインナー"
+      ],
+      "prep": {
+        "night": [
+          "ちくわと豆苗の和え物",
+          "卵焼き"
+        ],
+        "morning": [
+          "エビマヨ",
+          "ウインナー",
+          "ご飯・レタス・ミニトマトを詰める"
+        ],
+        "stock": [
+          {
+            "name": "卵焼き",
+            "keep": "冷蔵2日"
+          },
+          {
+            "name": "ちくわと豆苗の和え物",
+            "keep": "冷蔵1〜2日"
+          }
+        ],
+        "tip": "レタスをご飯との仕切りにすると、エビマヨのソースがご飯に染みにくいです。おかずは冷ましてから詰めましょう。"
+      }
+    },
+    "variant": {
+      "format": "carousel",
+      "hashtag_count": 3,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker",
+      "finish": "none"
+    },
+    "variant_planned": {
+      "format": "carousel",
+      "hashtag_count": 3,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker",
+      "finish": "none"
+    },
+    "caption": "エビマヨ弁当\n☆白ご飯\n☆エビマヨ\n☆卵焼き\n☆ウインナー\n☆ちくわと豆苗和え\n☆ミニトマト\n☆レタス\n\n在宅旦那さんへの平日弁当、ぷりぷりエビマヨのオレンジが映えたよ。卵焼きの黄色とミニトマトの赤で彩りもばっちり、今日も在宅おつかれさま🦐\n\n#在宅だんな弁当\n#わっぱ弁当\n#エビマヨ弁当",
+    "image_urls": [
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261211-073259-1DABYpVj-1.jpg",
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261211-073259-1DABYpVj-2.jpg"
+    ],
+    "error": null,
+    "issue_number": 16,
+    "status": "draft"
   }
 ]
