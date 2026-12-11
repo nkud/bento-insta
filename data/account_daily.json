@@ -132,11 +132,14 @@
   },
   {
     "date": "2026-12-10",
-    "reach": 0,
-    "views": 0,
+    "reach": 102,
+    "reach_non_follower": 102,
+    "views": 108,
+    "views_non_follower": 107,
+    "views_follower": 1,
     "profile_views": 0,
-    "accounts_engaged": 0,
+    "accounts_engaged": 1,
     "profile_links_taps": 0,
-    "followers": 1
+    "followers": 2
   }
 ]

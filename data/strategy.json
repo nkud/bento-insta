@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-11T10:43:57.407386+09:00",
-  "n_posts": 11,
+  "updated_at": "2026-12-11T18:43:38.497954+09:00",
+  "n_posts": 12,
   "learning_active": true,
   "experiments": {
     "format": {
@@ -12,19 +12,19 @@
           "n": 8,
           "reach": 8.0,
           "actions": 6.0,
-          "rate": 8.89,
-          "lo": 5.96,
-          "hi": 12.14,
-          "p_best": 0.097
+          "rate": 9.78,
+          "lo": 6.69,
+          "hi": 13.18,
+          "p_best": 0.085
         },
         "reel": {
-          "n": 1,
-          "reach": 1.0,
-          "actions": 106.0,
-          "rate": 12.85,
-          "lo": 9.13,
-          "hi": 17.45,
-          "p_best": 0.903
+          "n": 2,
+          "reach": 2.0,
+          "actions": 129.0,
+          "rate": 14.1,
+          "lo": 10.22,
+          "hi": 18.84,
+          "p_best": 0.915
         }
       },
       "metric": "reach"
@@ -35,13 +35,13 @@
       "why": "判定まで各パターンあと6件以上",
       "arms": {
         "none": {
-          "n": 11,
-          "reach": 113.0,
+          "n": 12,
+          "reach": 136.0,
           "actions": 0.0,
           "rate": 0.19,
           "lo": 0.0,
-          "hi": 0.72,
-          "p_best": 0.453
+          "hi": 0.69,
+          "p_best": 0.445
         },
         "question": {
           "n": 0,
@@ -50,7 +50,7 @@
           "rate": 0.25,
           "lo": 0.0,
           "hi": 1.01,
-          "p_best": 0.547
+          "p_best": 0.555
         }
       },
       "metric": "engagement"
@@ -61,13 +61,13 @@
       "why": "判定まで各パターンあと6件以上",
       "arms": {
         "none": {
-          "n": 11,
-          "reach": 113.0,
+          "n": 12,
+          "reach": 136.0,
           "actions": 0.0,
           "rate": 0.19,
           "lo": 0.0,
-          "hi": 0.72,
-          "p_best": 0.453
+          "hi": 0.69,
+          "p_best": 0.445
         },
         "text": {
           "n": 0,
@@ -76,7 +76,7 @@
           "rate": 0.25,
           "lo": 0.0,
           "hi": 1.01,
-          "p_best": 0.547
+          "p_best": 0.555
         }
       },
       "metric": "engagement"
@@ -93,16 +93,16 @@
           "rate": 0.25,
           "lo": 0.0,
           "hi": 0.92,
-          "p_best": 0.537
+          "p_best": 0.545
         },
         "5": {
-          "n": 3,
-          "reach": 108.0,
+          "n": 4,
+          "reach": 131.0,
           "actions": 0.0,
-          "rate": 0.2,
+          "rate": 0.19,
           "lo": 0.0,
-          "hi": 0.8,
-          "p_best": 0.463
+          "hi": 0.76,
+          "p_best": 0.455
         }
       },
       "metric": "engagement"
@@ -119,16 +119,16 @@
           "rate": 0.25,
           "lo": 0.0,
           "hi": 0.92,
-          "p_best": 0.351
+          "p_best": 0.356
         },
         "plain": {
-          "n": 10,
-          "reach": 112.0,
+          "n": 11,
+          "reach": 135.0,
           "actions": 0.0,
-          "rate": 0.2,
+          "rate": 0.19,
           "lo": 0.0,
-          "hi": 0.79,
-          "p_best": 0.288
+          "hi": 0.76,
+          "p_best": 0.281
         },
         "date": {
           "n": 0,
@@ -137,7 +137,7 @@
           "rate": 0.25,
           "lo": 0.0,
           "hi": 1.01,
-          "p_best": 0.36
+          "p_best": 0.363
         }
       },
       "metric": "engagement"
@@ -148,13 +148,13 @@
       "why": "順番待ち（同時に試すのは2つまで）",
       "arms": {
         "short": {
-          "n": 5,
-          "reach": 109.0,
+          "n": 6,
+          "reach": 132.0,
           "actions": 0.0,
-          "rate": 0.2,
+          "rate": 0.19,
           "lo": 0.0,
-          "hi": 0.73,
-          "p_best": 0.454
+          "hi": 0.7,
+          "p_best": 0.447
         },
         "long": {
           "n": 0,
@@ -163,7 +163,7 @@
           "rate": 0.25,
           "lo": 0.0,
           "hi": 1.01,
-          "p_best": 0.546
+          "p_best": 0.553
         }
       },
       "metric": "engagement"
@@ -174,13 +174,13 @@
       "why": "順番待ち（同時に試すのは2つまで）",
       "arms": {
         "marker": {
-          "n": 7,
-          "reach": 110.0,
+          "n": 8,
+          "reach": 133.0,
           "actions": 0.0,
-          "rate": 0.2,
+          "rate": 0.19,
           "lo": 0.0,
-          "hi": 0.73,
-          "p_best": 0.455
+          "hi": 0.7,
+          "p_best": 0.448
         },
         "thin": {
           "n": 4,
@@ -189,7 +189,7 @@
           "rate": 0.25,
           "lo": 0.0,
           "hi": 1.0,
-          "p_best": 0.545
+          "p_best": 0.552
         }
       },
       "metric": "engagement"
@@ -201,7 +201,7 @@
   "groups": {
     "title_style": {
       "plain": {
-        "n": 10,
+        "n": 11,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -218,7 +218,7 @@
         "likes_mean": 0.0
       },
       "marker": {
-        "n": 7,
+        "n": 8,
         "mean": 0.0,
         "likes_mean": 0.0
       }
@@ -230,14 +230,14 @@
         "likes_mean": 0.0
       },
       "short": {
-        "n": 7,
+        "n": 8,
         "mean": 0.0,
         "likes_mean": 0.0
       }
     },
     "hashtag_count": {
       "5": {
-        "n": 6,
+        "n": 7,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -254,7 +254,7 @@
         "likes_mean": 0.0
       },
       "meat": {
-        "n": 8,
+        "n": 9,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -266,7 +266,7 @@
     },
     "tone": {
       "brown": {
-        "n": 8,
+        "n": 9,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -283,7 +283,7 @@
     },
     "dish_count": {
       "6品以上": {
-        "n": 10,
+        "n": 11,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -310,7 +310,7 @@
         "likes_mean": 0.0
       },
       "火": {
-        "n": 2,
+        "n": 3,
         "mean": 0.0,
         "likes_mean": 0.0
       },
@@ -347,7 +347,7 @@
         "likes_mean": 0.0
       },
       "夜 18-21時": {
-        "n": 3,
+        "n": 4,
         "mean": 0.0,
         "likes_mean": 0.0
       }
@@ -359,14 +359,14 @@
         "likes_mean": 0.0
       },
       "reel": {
-        "n": 1,
+        "n": 2,
         "mean": 0.0,
         "likes_mean": 0.0
       }
     },
     "finish": {
       "none": {
-        "n": 1,
+        "n": 2,
         "mean": 0.0,
         "likes_mean": 0.0
       }
@@ -375,13 +375,19 @@
   "hashtags": [
     {
       "tag": "#在宅だんな弁当",
-      "n": 11,
+      "n": 12,
       "mean": 0.0,
       "lift": 0.0
     },
     {
       "tag": "#わっぱ弁当",
-      "n": 11,
+      "n": 12,
+      "mean": 0.0,
+      "lift": 0.0
+    },
+    {
+      "tag": "#お弁当記録",
+      "n": 3,
       "mean": 0.0,
       "lift": 0.0
     }
