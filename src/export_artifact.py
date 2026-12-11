@@ -146,6 +146,7 @@ def experiment_rows(strategy: dict, cfg: dict) -> list[dict]:
         for arm in map(str, cfg["experiment"]["dimensions"][dim]):
             a = (e.get("arms") or {}).get(arm) or {}
             rows.append({"key": f"{dim}:{arm}", "dim": dim, "order": i, "arm": arm, "status": e.get("status"),
+                         "metric": e.get("metric", "engagement"),
                          "winner": str(e.get("winner") or ""), "why": e.get("why", ""),
                          "n": a.get("n", 0), "rate": a.get("rate"), "lo": a.get("lo"), "hi": a.get("hi"),
                          "p_best": a.get("p_best")})
