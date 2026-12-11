@@ -66,6 +66,9 @@ def alerts(posts: list, cfg: dict) -> list[str]:
             out.append(f"🐢 {_link(p)} {p.get('title')} は予約より {int(p['delay_min'])} 分遅れて投稿されました")
         if p.get("status") == "failed":
             out.append(f"⚠️ 写真 {p.get('drive_name')} の下書き作成に失敗しています: {str(p.get('error'))[:120]}")
+        if p.get("status") == "not_bento":
+            out.append(f"🤔 写真 {p.get('drive_name')} はお弁当以外と判定したので、下書きを作っていません。"
+                       "お弁当なら、Drive でその写真の「説明」に『弁当』と書いてください（次の実行で作ります）")
         if p.get("status") == "draft" and p.get("drive_created"):
             age = now - dt.datetime.fromisoformat(p["drive_created"].replace("Z", "+00:00"))
             if age > dt.timedelta(days=4):

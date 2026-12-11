@@ -12,7 +12,9 @@ import shutil
 import subprocess
 import tempfile
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+FONT = str(__import__("pathlib").Path(__file__).resolve().parent.parent / "fonts" / "Yomogi-Regular.ttf")
 
 W, H, FPS = 1080, 1920, 30
 
@@ -52,10 +54,33 @@ def _ffmpeg() -> str:
         raise RuntimeError(f"ffmpeg がありません（{e}）") from e
 
 
-def render(photo_jpeg: bytes, label_jpeg: bytes, seconds: float = 8.0) -> bytes:
+def _hook_layer(fg_h: int, lines: list[str]) -> Image.Image:
+    """リールの最初に出す見出し（写真の上の帯に、白い手書き風の文字）。"""
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    band = (H - fg_h) // 2
+    sizes = [46, 84][-len(lines):] if len(lines) <= 2 else [46] * len(lines)
+    fonts = [ImageFont.truetype(FONT, sz) for sz in sizes]
+    heights = [f.getbbox(t)[3] - f.getbbox(t)[1] for f, t in zip(fonts, lines)]
+    gap = 18
+    y = max(24, (band - sum(heights) - gap * (len(lines) - 1)) // 2)
+    for f, t, h in zip(fonts, lines, heights):
+        w = d.textlength(t, font=f)
+        x = (W - w) / 2
+        for dx, dy in ((3, 3), (2, 2)):                       # うっすら影
+            d.text((x + dx, y + dy - f.getbbox(t)[1]), t, font=f, fill=(0, 0, 0, 110))
+        d.text((x, y - f.getbbox(t)[1]), t, font=f, fill=(255, 255, 255, 255))
+        y += h + gap
+    return layer
+
+
+def render(photo_jpeg: bytes, label_jpeg: bytes, seconds: float = 8.0, hook: list[str] | None = None) -> bytes:
+    """hook: 最初の約2.5秒に出す見出し（例: ["在宅の旦那に作る", "今日の唐揚げ弁当"]）。"""
     ffmpeg = _ffmpeg()
     a_bg, a_fg = _canvas(Image.open(io.BytesIO(photo_jpeg)))
     b_bg, b_fg = _canvas(Image.open(io.BytesIO(label_jpeg)))
+    layer = _hook_layer(a_fg.height, hook) if hook else None
+    h_end, h_fade = int(2.6 * FPS), int(0.4 * FPS)
     n = int(seconds * FPS)
     t1, t2 = int(3.6 * FPS), int(4.2 * FPS)
     with tempfile.TemporaryDirectory() as d:
@@ -70,6 +95,11 @@ def render(photo_jpeg: bytes, label_jpeg: bytes, seconds: float = 8.0) -> bytes:
             zb = 1.0 + 0.03 * max(0, i - t1) / n
             if i < t1:
                 f = _frame(a_bg, a_fg, za)
+                if layer is not None and i < h_end:
+                    k = 1.0 if i < h_end - h_fade else (h_end - i) / h_fade
+                    lay = layer if k >= 1 else Image.fromarray(
+                        (__import__("numpy").asarray(layer) * [1, 1, 1, k]).astype("uint8"), "RGBA")
+                    f = Image.alpha_composite(f.convert("RGBA"), lay).convert("RGB")
             elif i >= t2:
                 f = _frame(b_bg, b_fg, zb)
             else:

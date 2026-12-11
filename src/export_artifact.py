@@ -83,6 +83,8 @@ def post_rows(posts: list, cfg: dict) -> list[dict]:
             "ig_missing": bool(p.get("ig_missing")),
             "follows": follows, "profile_visits": visits, "views": views,
             "format": str(v.get("format") or "carousel"),
+            "avg_watch_s": m.get("avg_watch_s"),
+            "reach24": ((p.get("snapshots") or {}).get("24") or {}).get("reach"),
             "delay_min": p.get("delay_min"),
             "scheduled_for": dt.datetime.fromisoformat(p["scheduled_for"]).strftime("%Y-%m-%d %H:%M")
             if p.get("scheduled_for") else "",

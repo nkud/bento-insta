@@ -90,12 +90,17 @@ def render_images(img: Image.Image, analysis: dict, variant: dict, cfg: dict, se
     return images
 
 
+class NotBento(ValueError):
+    """お弁当の写真ではないと判定された（やり直しても同じなので、再挑戦しない）。"""
+
+
 def make_post(img: Image.Image, note: str, cfg: dict, strategy: dict, seed: int,
               variant_override: dict | None = None) -> dict:
     """解析 → 画像 → キャプション。"""
     analysis = vision.analyze(img, note, cfg["claude"]["model"])
-    if not analysis.get("is_bento", True):
-        raise ValueError("お弁当の写真ではないと判定されました")
+    if not analysis.get("is_bento", True) and "弁当" not in (note or ""):
+        # 写真の説明（メモ）に「弁当」と書いてあれば、判定に関係なく作る
+        raise NotBento("お弁当の写真ではないと判定されました")
     planned = strat.choose_variant(cfg, strategy, random.Random(seed))
     planned["finish"] = cfg["image"].get("finish", "none")
     variant = {**planned, **{k: v for k, v in (variant_override or {}).items() if v}}
@@ -118,18 +123,21 @@ def issue_body(rec: dict, strategy: dict) -> str:
     memo_line = f"\n**メモ:** {rec['memo']}\n" if rec.get("memo") else ""
     v = rec.get("variant", {})
     fmt_line = ""
+    fmt = v.get("format", "carousel")
+    fmt_head = {"reel": "🎬 リール（動画）で出します", "carousel": "🖼 カルーセル（写真2枚）で出します",
+                "both": "🎬🖼 リールとカルーセルの両方を出します"}.get(fmt, "")
     collab = rec.get("collaborators")
     collab_line = (f"\n**🤝 共同投稿者：** {'、'.join('@' + c for c in collab)}（相手が承認すると、相手のプロフィールにも載ります）\n"
                    if collab else "")
-    if v.get("format") == "reel" and rec.get("video_url"):
+    if fmt in ("reel", "both") and rec.get("video_url"):
         au = rec.get("audio") or {}
         song = (f"🎵 曲：{au.get('title')}" + (f" / {au['artist']}" if au.get("artist") else "")
                 + (f"（[試聴]({au['preview']})）" if str(au.get("preview", "")).startswith("http") else "")
                 + "　変えたいときは「曲を変えて」とコメント") if au.get("id") else "🎵 曲なし"
-        fmt_line = (f"\n**🎬 この投稿はリール（動画）で出します**（2枚の写真から作った8秒の動画）： "
-                    f"[動画を見る]({rec['video_url']})　カルーセルにしたいときは「カルーセルで出して」とコメント\n"
-                    f"{song}\n")
+        fmt_line = (f"\n[🎬 リールの動画を見る]({rec['video_url']})（2枚の写真から作った8秒の動画）\n{song}\n")
     return f"""## 🍱 {rec['title']}
+
+**{fmt_head}**（変えるときは下のチェック欄か、「カルーセルで」「両方で」とコメント）
 
 | {" | ".join(heads)} |
 |{"---|" * len(urls)}
@@ -149,6 +157,11 @@ def issue_body(rec: dict, strategy: dict) -> str:
 - [ ] 次の空いている平日の 12:00 に予約する <!-- quick:slot12 -->
 - [ ] 次の空いている平日の 18:00 に予約する <!-- quick:slot18 -->
 - [ ] この写真は投稿しない <!-- quick:skip -->
+
+形式を変える：
+- [ ] リールにする <!-- quick:fmt_reel -->
+- [ ] カルーセル（写真2枚）にする <!-- quick:fmt_carousel -->
+- [ ] リールとカルーセルの両方を出す <!-- quick:fmt_both -->
 
 ### 💬 コメントで指示（ふつうの言葉でOK）
 - 「いいね、出して」→ 今すぐ投稿
@@ -174,6 +187,11 @@ def replace_caption(body: str, caption: str) -> str:
     return re.sub(r"<!-- caption:start -->.*?<!-- caption:end -->", lambda _: new, body, flags=re.S)
 
 
+# お弁当の動画に合わない曲（季節もの・悲しい曲・効果音など）は避ける
+BAD_SONG = re.compile(r"christmas|xmas|santa|jingle|halloween|sad|cry|tears|funeral|horror|scary|"
+                      r"listicle|countdown|sound effect|sfx|asmr|クリスマス|ハロウィン|涙", re.I)
+
+
 def pick_audio(rec: dict, cfg: dict, posts: list | None = None) -> None:
     """リールに付ける曲を Meta の音源ライブラリから選ぶ（最近使った曲は避ける）。失敗したら曲なし。"""
     import random
@@ -189,7 +207,8 @@ def pick_audio(rec: dict, cfg: dict, posts: list | None = None) -> None:
     try:
         ig = IG(cfg["instagram"]["graph_version"], cfg["instagram"].get("host", "graph.facebook.com"))
         for q in queries + [None]:
-            tracks = [t for t in ig.search_audio(q) if (t.get("duration_in_ms") or 0) >= 8000]
+            tracks = [t for t in ig.search_audio(q) if (t.get("duration_in_ms") or 0) >= 8000
+                      and not BAD_SONG.search(f"{t.get('title', '')} {t.get('display_artist', '')}")]
             fresh = [t for t in tracks if (t.get("audio_id") or t.get("id")) not in used] or tracks
             if fresh:
                 t = random.choice(fresh[:10])
@@ -205,11 +224,13 @@ def attach_reel(rec: dict, images: list[bytes], stamp: str) -> None:
     """パターンがリールなら、1枚目→2枚目の短い動画を作って置き場に上げる。"""
     import hosting
     rec.pop("video_url", None)
-    if (rec.get("variant") or {}).get("format") != "reel":
+    v = rec.get("variant") or {}
+    if v.get("format") not in ("reel", "both"):
         return
     import reel
+    hook = ["在宅の旦那に作る", f"今日の{rec.get('title') or 'お弁当'}"] if v.get("reel_hook") == "text" else None
     try:
-        video = reel.render(images[0], images[1])
+        video = reel.render(images[0], images[1], hook=hook)
         rec["video_url"] = hosting.upload(f"media/{stamp}-{rec['drive_file_id'][:8]}-reel.mp4", video)
         if not rec.get("audio"):
             pick_audio(rec, load_config())
@@ -219,10 +240,13 @@ def attach_reel(rec: dict, images: list[bytes], stamp: str) -> None:
 
 
 def set_format(rec: dict, fmt: str) -> None:
-    """カルーセル⇔リールを切り替える（画像は作り直さない）。"""
+    """カルーセル⇔リール⇔両方を切り替える（画像は作り直さない）。"""
     import requests
+    had_video = bool(rec.get("video_url"))
     rec["variant"] = {**(rec.get("variant") or {}), "format": fmt}
-    if fmt == "reel":
+    if fmt in ("reel", "both") and had_video:
+        return                                  # 動画はもうあるので作り直さない
+    if fmt in ("reel", "both"):
         imgs = [requests.get(u, timeout=60).content for u in rec["image_urls"][:2]]
         attach_reel(rec, imgs, now_jst().strftime("%Y%m%d-%H%M%S"))
     else:
@@ -294,7 +318,17 @@ def publish(rec: dict, cfg: dict) -> None:
     text = parse_caption(issue.get("body", "")) or rec["caption"]
     ig = IG(cfg["instagram"]["graph_version"], cfg["instagram"].get("host", "graph.facebook.com"))
     collab = rec.get("collaborators") or (cfg["instagram"].get("collaborators") or [])
-    if (rec.get("variant") or {}).get("format") == "reel" and rec.get("video_url"):
+    fmt = (rec.get("variant") or {}).get("format")
+    if fmt == "both" and rec.get("video_url"):
+        # 両方：先にカルーセル（写真2枚・手書き）を出し、続けてリールを出す。記録の主はリール（届く量の比較用）
+        try:
+            extra = ig.publish_carousel(rec["image_urls"], text, collaborators=collab)
+        except RuntimeError:
+            if not collab:
+                raise
+            extra = ig.publish_carousel(rec["image_urls"], text)
+        rec["extra_media"] = [{"format": "carousel", "ig_media_id": extra["id"], "permalink": extra.get("permalink")}]
+    if fmt in ("reel", "both") and rec.get("video_url"):
         audio_id = (rec.get("audio") or {}).get("id")
         try:
             info = ig.publish_reel(rec["video_url"], text, cover_url=rec["image_urls"][0],
@@ -326,7 +360,9 @@ def publish(rec: dict, cfg: dict) -> None:
         rec["followers_at_post"] = ig.account().get("followers_count")
     except RuntimeError:
         pass
-    gh.comment(rec["issue_number"], f"✅ 投稿しました！ {rec.get('permalink') or ''}")
+    extra = "".join(f"\n・{e['format'] == 'carousel' and 'カルーセル' or e['format']}: {e.get('permalink') or ''}"
+                    for e in rec.get("extra_media") or [])
+    gh.comment(rec["issue_number"], f"✅ 投稿しました！ {rec.get('permalink') or ''}" + extra)
     gh.set_labels(rec["issue_number"], ["投稿済み"])
     gh.update_issue(rec["issue_number"], state="closed")
 
@@ -371,7 +407,9 @@ def prepare_drafts(posts: list, cfg: dict, strategy: dict) -> int:
     max_retry = cfg["posting"]["max_retries"]
     todo = [f for f in drive.list_images(svc, folder)
             if f["id"] not in by_id
-            or (by_id[f["id"]].get("status") == "failed" and by_id[f["id"]].get("attempts", 0) < max_retry)]
+            or (by_id[f["id"]].get("status") == "failed" and by_id[f["id"]].get("attempts", 0) < max_retry)
+            # お弁当以外と判定した写真は、説明に「弁当」と書き足されたら作り直す
+            or (by_id[f["id"]].get("status") == "not_bento" and "弁当" in (f.get("description") or ""))]
     print(f"新しい写真: {len(todo)} 枚")
     if not todo and not by_id:
         sa = json.loads(env("GOOGLE_SERVICE_ACCOUNT_JSON"))["client_email"]
@@ -389,6 +427,9 @@ def prepare_drafts(posts: list, cfg: dict, strategy: dict) -> int:
                                                   [DRAFT_LABEL])
             rec["status"] = "draft"
             print(f"下書きを作りました: #{rec['issue_number']} {rec['title']}")
+        except NotBento as e:
+            print(f"お弁当以外の写真と判定したので下書きは作りません: {f['name']}")
+            rec.update({"status": "not_bento", "error": str(e)[:200]})
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             rec.update({"status": "failed", "error": str(e)[:500]})

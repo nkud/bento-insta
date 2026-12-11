@@ -10,7 +10,11 @@ from instagram import IG  # noqa: E402
 import datetime as dt  # noqa: E402
 
 DAILY_FILE = DATA / "account_daily.json"   # アカウント全体の日ごとの数字
-CHECKPOINTS = (24, 72, 168)    # 1日後・3日後・7日後のスナップショットを残す
+CHECKPOINTS = (24, 72, 168)
+FEED_METRICS = ("reach", "views", "saved", "shares", "likes", "comments", "total_interactions", "follows",
+                "profile_visits")
+REEL_METRICS = ("reach", "views", "saved", "shares", "likes", "comments", "total_interactions",
+                "ig_reels_avg_watch_time", "ig_reels_video_view_total_time")    # 1日後・3日後・7日後のスナップショットを残す
 STOP_AFTER_DAYS = 45           # これより古い投稿は更新しない
 
 
@@ -51,9 +55,10 @@ def main():
             continue
         if p.get("ig_missing"):         # Instagram 側で削除された投稿は取りに行かない
             continue
+        is_reel = (p.get("variant") or {}).get("format") in ("reel", "both")
         try:
             f = ig.media_fields(p["ig_media_id"])
-            ins = ig.media_insights(p["ig_media_id"])
+            ins = ig.media_insights(p["ig_media_id"], metrics=REEL_METRICS if is_reel else FEED_METRICS)
         except RuntimeError as e:
             print(f"取得失敗 {p['ig_media_id']}: {e}")
             if "does not exist" in str(e) and "'error_subcode': 33" in str(e):
@@ -65,6 +70,11 @@ def main():
              "reach": ins.get("reach"), "views": ins.get("views"),
              "total_interactions": ins.get("total_interactions"),
              "follows": ins.get("follows"), "profile_visits": ins.get("profile_visits"),
+             # リールの見られ方（平均視聴秒数・合計視聴秒数）。最初で離脱されていないかを見る
+             "avg_watch_s": round(ins["ig_reels_avg_watch_time"] / 1000, 1)
+             if isinstance(ins.get("ig_reels_avg_watch_time"), (int, float)) else None,
+             "total_watch_s": round(ins["ig_reels_video_view_total_time"] / 1000)
+             if isinstance(ins.get("ig_reels_video_view_total_time"), (int, float)) else None,
              "age_hours": round(age_h, 1), "collected_at": now.isoformat()}
         p["metrics"] = m
         if p.get("followers_at_post") is None:
@@ -73,6 +83,14 @@ def main():
         for cp in CHECKPOINTS:
             if age_h >= cp and str(cp) not in snaps:
                 snaps[str(cp)] = m
+        # 「両方」で一緒に出したカルーセルの数字も取っておく（比較用）
+        for e in p.get("extra_media") or []:
+            try:
+                ei = ig.media_insights(e["ig_media_id"], metrics=FEED_METRICS)
+                e["metrics"] = {k: ei.get(k) for k in ("reach", "views", "likes", "saved", "shares", "comments", "follows")}
+                e["metrics"]["collected_at"] = now.isoformat()
+            except RuntimeError as err:
+                print(f"取得失敗（一緒に出した{e.get('format')}） {e.get('ig_media_id')}: {err}")
     save_json(POSTS_FILE, posts)
     print(f"{sum(1 for p in posts if p.get('metrics'))} 件の指標を更新")
 

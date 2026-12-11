@@ -60,7 +60,7 @@ caption:
 reel:
   audio:                          # リールに付ける曲（Meta の音源ライブラリから自動で選ぶ。最近使った曲は避ける）
     enabled: true
-    queries: [cozy, lunch, acoustic, lofi, happy, morning]   # 曲を探すキーワード
+    queries: [lunch, cooking, cafe, morning, happy, picnic, acoustic, lofi]   # 曲を探すキーワード（クリスマス曲などは自動で除外）
 
 experiment:
   # 同時に試すのは2つまで。order の順に試行し、決着したら次の軸が始まる。
@@ -73,15 +73,26 @@ experiment:
     label: リール＋曲
     since: "2026-12-04"
     variant: {format: reel}
-  order: [format, hashtag_count, title_style, caption_length, pen]
+  order: [format, cta, reel_hook, hashtag_count, title_style, caption_length, pen]
   dimensions:
-    format: [carousel, reel]                # 写真2枚のカルーセル / 動画のリール（新しい人に届きやすい）
+    format: [carousel, reel]                # 写真2枚のカルーセル / 動画のリール
+    cta: [none, question]                   # キャプションの最後に、コメントしたくなる短い問いかけを入れるか
+    reel_hook: [none, text]                 # リールの最初の2秒に「今日の旦那弁当」の文字を出すか
     hashtag_count: [3, 5]                   # ハッシュタグの数（上限5）
     title_style: [kakko, plain, date]       # ＼ 〇〇弁当 ／ / 〇〇弁当 / 11.21 〇〇弁当
     caption_length: [short, long]           # コメントの長さ
     pen: [marker, thin]                     # 手書き文字のペンの太さ（差は小さそうなので最後）
+  metrics:                                  # 比べる指標（書かない軸は「100リーチあたりの反応」）
+    format: reach                           # 形式は「1投稿あたりのリーチ」で比べる（届く量を変える軸なので）
+  decided:                                  # 人が決めた軸（差が明らかなもの）。消せば実験に戻る
+    format:
+      winner: reel
+      why: "12/4まで: カルーセル12件のリーチは0〜1。12/7からリール3件で106・23・10（約90倍）。前後比較で確定"
+  legacy_defaults: {format: carousel, cta: none, reel_hook: none}   # 軸を足す前の投稿の値
   defaults:                                 # 順番待ちの軸はこの値で固定（比較に混ざらないように）
-    format: carousel
+    format: reel
+    cta: none
+    reel_hook: text
     hashtag_count: 5
     title_style: plain
     caption_length: short
@@ -92,6 +103,8 @@ experiment:
     decide_p: 0.95              # 「一番良い確率」がこれ以上で決着
     prior_reach: 200            # 件数が少ないうちは全体平均に寄せる強さ（リーチ何人分か）
     overdispersion: 2.0         # 投稿ごとのばらつきの分、データの重みを割り引く
+    prior_posts: 2              # リーチで比べる軸：全体平均に寄せる強さ（投稿何件分か）
+    reach_overdispersion: 20    # リーチは投稿ごとのばらつきがとても大きいので強めに割り引く
 
 analysis:
   mature_hours: 72              # 投稿からこの時間が経った投稿だけで評価する

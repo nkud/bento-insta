@@ -75,8 +75,8 @@ TOOL = {
                               "description": "共同投稿者にしたい Instagram のユーザー名（@なし）。指示がなければ空"},
             "finish": {"type": "string", "enum": ["", "none", "color", "pop"],
                        "description": "写真の仕上げの指示があれば（none=元の画質・加工なし、color=色補正、pop=色補正＋美味しそう加工）"},
-            "format": {"type": "string", "enum": ["", "carousel", "reel"],
-                       "description": "投稿形式の指示があれば（carousel=写真2枚、reel=動画のリール）。指示がなければ空"},
+            "format": {"type": "string", "enum": ["", "carousel", "reel", "both"],
+                       "description": "投稿形式の指示があれば（carousel=写真2枚、reel=動画のリール、both=両方を出す）。指示がなければ空"},
             "title_style": {"type": "string", "enum": ["", "kakko", "plain", "date"],
                             "description": "タイトルの書き方の指示があれば（kakko=＼〇〇弁当／, plain=〇〇弁当, date=日付つき）。日付を消して→plain"},
             "reply": {"type": "string", "description": "コメントした人への短い返事（日本語、1〜2文、です・ます調）。"
@@ -95,7 +95,7 @@ PROMPT = """お弁当の Instagram 投稿の「下書き」に、家族がコメ
 お弁当名: {title}
 状態: {status}{scheduled}
 2枚目のタイトルの書き方: {title_style}（kakko=＼〇〇弁当／, plain=〇〇弁当, date=日付つき）
-投稿形式: {fmt}（carousel=写真2枚、reel=動画のリール）
+投稿形式: {fmt}（carousel=写真2枚、reel=動画のリール、both=両方）
 
 # 2枚目（手書き画像）のおかず（番号: 名前［補足］）
 {dishes}
@@ -115,7 +115,8 @@ PROMPT = """お弁当の Instagram 投稿の「下書き」に、家族がコメ
 - お弁当名やおかず名の訂正は、画像（edit_image）とキャプション（new_caption）の両方に反映する
 - new_caption は Instagram の読者が読む文章。「2枚目の手書きは〜にしたよ」「（）を外したよ」のような、直した作業の説明は絶対に書かない。頼まれていない部分は元の文のまま
 - 写真の読み取り自体が大きく間違っていて、おかずの数や位置から直す必要があるときだけ → redo
-- 「リールで」「動画で」「カルーセルで」「写真で」など投稿形式の指示 → format に入れる（投稿や予約の指示も一緒なら action はそちら、無ければ none）
+- 「リールで」「動画で」「カルーセルで」「写真で」など投稿形式の指示 → format に入れる（投稿や予約の指示も一緒なら action はそちら、無ければ none）。いまの形式と同じ指示なら format は空のまま、投稿・予約だけ行う
+- 「両方」「2つとも」「リールとカルーセル」→ format=both（カルーセルとリールを両方投稿できる）
 - 「元の画質に戻して」「オリジナルの写真で」「加工しないで」→ finish=none、「色を明るく」「補正して」→ finish=color、「美味しそうに」→ finish=pop。どれも action は edit_image（写真を作り直す）。投稿や予約の指示も一緒でも edit_image にし、reply で「確認してから投稿・予約してください」と伝える
 - 「曲を変えて」→ change_audio=true。「@xxx を共同投稿に」「共同投稿者に〇〇」→ collaborators。投稿や予約の指示も一緒なら action はそちら、無ければ none
 - 「やめる」「出さない」「ボツ」→ skip
@@ -194,7 +195,8 @@ def pending_text(number: int) -> str:
     return unicodedata.normalize("NFKC", "\n\n".join(texts)).strip()
 
 
-QUICK = {"post": "post_now", "slot12": "schedule", "slot18": "schedule", "slot": "schedule", "skip": "skip"}
+QUICK = {"post": "post_now", "slot12": "schedule", "slot18": "schedule", "slot": "schedule", "skip": "skip",
+         "fmt_reel": "none", "fmt_carousel": "none", "fmt_both": "none"}
 WD_JA = "月火水木金土日"
 
 
@@ -225,6 +227,8 @@ def handle_checkbox(number: int) -> None:
     # 二重に動かないよう、先にチェックを外す
     gh.update_issue(number, body=re.sub(r"- \[[xX]\] (.*<!-- quick:)", r"- [ ] \1", body))
     decision = {"action": QUICK[hit], "reply": ""}
+    if hit.startswith("fmt_"):
+        decision["format"] = hit[4:]
     if hit.startswith("slot"):
         t = next_slot(load_json(POSTS_FILE, []), load_config(), {"slot12": "12:00", "slot18": "18:00"}.get(hit))
         decision["schedule_at"] = t.strftime("%Y-%m-%d %H:%M")
@@ -295,8 +299,9 @@ def handle(number: int, fallback_text: str = "", decision: dict | None = None) -
             post.set_format(rec, fmt)
             body = post.replace_caption(post.issue_body(rec, strat.load()), current)
             gh.update_issue(number, body=body)
-            gh.comment(number, "🎬 リール（動画）で出すようにしました。" if rec["variant"].get("format") == "reel"
-                       else "🖼 写真2枚のカルーセルで出すようにしました。")
+            gh.comment(number, {"reel": "🎬 リール（動画）で出すようにしました。",
+                                "both": "🎬🖼 リールとカルーセルの両方を出すようにしました。",
+                                }.get(rec["variant"].get("format"), "🖼 写真2枚のカルーセルで出すようにしました。"))
         # 曲の変更・共同投稿者（投稿・予約と同時でもよい）
         changed = []
         if decision.get("change_audio") and (rec.get("variant") or {}).get("format") == "reel":
@@ -366,7 +371,7 @@ def handle(number: int, fallback_text: str = "", decision: dict | None = None) -
         elif action == "caption_only":
             gh.comment(number, f"✏️ {reply or 'キャプションを直しました。'}\n上の枠が新しいキャプションです。よければ「出して」や時刻をコメントしてください。")
 
-        else:
+        elif reply or not (fmt or changed):     # 形式・曲などの変更だけなら、その報告で十分
             gh.comment(number, f"💬 {reply or 'どうしましょう？「出して」「今夜8時に」「作り直して」「やめる」のように書いてもらえれば動きます。'}")
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()

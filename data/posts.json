@@ -1840,7 +1840,7 @@
     "drive_created": "2026-12-06T01:30:31.748Z",
     "attempts": 3,
     "drive_description": null,
-    "status": "failed",
+    "status": "not_bento",
     "error": "お弁当の写真ではないと判定されました"
   },
   {

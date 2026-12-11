@@ -38,7 +38,8 @@ def usable(p: dict, dim: str) -> bool:
 
 
 def arm_stats(rows: list[tuple[str, float, float]], options: list, prior_rate: float,
-              prior_reach: float, draws: int = 4000, seed: int = 0, overdispersion: float = 2.0) -> dict:
+              prior_reach: float, draws: int = 4000, seed: int = 0, overdispersion: float = 2.0,
+              scale: float = 100) -> dict:
     """rows: (パターン, 反応, リーチ)。各パターンの推定値・90%区間・一番良い確率。
 
     overdispersion: 投稿ごとのばらつき（料理の魅力・その日の調子）がある分、
@@ -64,8 +65,8 @@ def arm_stats(rows: list[tuple[str, float, float]], options: list, prior_rate: f
     for o, (al, be, n, act, reach) in post.items():
         s = samples[o]
         out[o] = {"n": n, "reach": reach, "actions": act,
-                  "rate": round(al / be * 100, 2),                       # 100リーチあたり
-                  "lo": round(s[int(draws * 0.05)] * 100, 2), "hi": round(s[int(draws * 0.95)] * 100, 2),
+                  "rate": round(al / be * scale, 2),                     # 100リーチあたり（reach 指標は1投稿あたり）
+                  "lo": round(s[int(draws * 0.05)] * scale, 2), "hi": round(s[int(draws * 0.95)] * scale, 2),
                   "p_best": round(wins[o] / draws, 3)}
     return out
 
@@ -105,24 +106,46 @@ def evaluate(posts: list, cfg: dict, old: dict | None = None) -> dict:
     n_active = exp.get("max_active", 2)
     out = {}
     active_count = 0
+    legacy = exp.get("legacy_defaults") or {}            # 軸を追加する前の投稿の値（例: 形式はカルーセルだった）
+    reach_posts = [p for p in posts if p.get("status") == "posted" and not p.get("ig_missing")
+                   and isinstance(((p.get("snapshots") or {}).get(snap) or {}).get("reach"), (int, float))]
+    mean_reach = (sum(p["snapshots"][snap]["reach"] for p in reach_posts) / len(reach_posts)) if reach_posts else 1.0
+
+    def val(p, dim):
+        v = (p.get("variant") or {}).get(dim)
+        return str(legacy.get(dim) if v is None and dim in legacy else v)
+
+    manual = exp.get("decided") or {}
     for dim in order:
         options = exp["dimensions"][dim]
-        rows = [(str((p.get("variant") or {}).get(dim)), o[0], o[1]) for p, o in views
-                if usable(p, dim) and str((p.get("variant") or {}).get(dim)) in map(str, options)]
-        arms = arm_stats(rows, options, prior_rate, prior_reach, overdispersion=rules.get("overdispersion", 2.0))
+        metric = (exp.get("metrics") or {}).get(dim, "engagement")
+        if metric == "reach":
+            # 形式など「どれだけ届くか」を変える軸は、1投稿あたりのリーチで比べる
+            rows = [(val(p, dim), float(p["snapshots"][snap]["reach"]), 1.0) for p in reach_posts
+                    if usable(p, dim) and val(p, dim) in map(str, options)]
+            arms = arm_stats(rows, options, mean_reach, rules.get("prior_posts", 2),
+                             overdispersion=rules.get("reach_overdispersion", 20.0), scale=1)
+        else:
+            rows = [(val(p, dim), o[0], o[1]) for p, o in views
+                    if usable(p, dim) and val(p, dim) in map(str, options)]
+            arms = arm_stats(rows, options, prior_rate, prior_reach, overdispersion=rules.get("overdispersion", 2.0))
+        if dim in manual:                                       # 人が決めた軸（明らかな差が出たもの）
+            out[dim] = {"status": "decided", "winner": str(manual[dim]["winner"]), "why": manual[dim].get("why", ""),
+                        "arms": arms, "metric": metric}
+            continue
         was = prev.get(dim, {})
         if was.get("status") == "decided":                      # 一度決まった軸はそのまま
-            out[dim] = {**was, "arms": arms}
+            out[dim] = {**was, "arms": arms, "metric": metric}
             continue
         status, winner, why = decide(arms, min_n, max_n, p_need)
         if status == "decided":
-            out[dim] = {"status": "decided", "winner": winner, "why": why, "arms": arms}
+            out[dim] = {"status": "decided", "winner": winner, "why": why, "arms": arms, "metric": metric}
         elif active_count < n_active:
-            out[dim] = {"status": "active", "winner": None, "why": why, "arms": arms}
+            out[dim] = {"status": "active", "winner": None, "why": why, "arms": arms, "metric": metric}
             active_count += 1
         else:
             out[dim] = {"status": "waiting", "winner": None, "why": "順番待ち（同時に試すのは2つまで）",
-                        "arms": arms}
+                        "arms": arms, "metric": metric}
     # 届いている量が少なすぎるあいだは、パターンを比べても差は出ないので実験を止める
     pause_at = exp.get("pause_until_reach")
     recent = sorted((p for p in posts if p.get("status") == "posted" and not p.get("ig_missing")
