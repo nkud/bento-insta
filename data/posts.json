@@ -2543,5 +2543,131 @@
     "error": null,
     "issue_number": 16,
     "status": "draft"
+  },
+  {
+    "drive_file_id": "1AQ3F54oz_JYecy9NPt_8PboaWeiLGAaI",
+    "drive_name": "IMG_1922.HEIC",
+    "drive_created": "2026-12-13T06:38:50.672Z",
+    "attempts": 1,
+    "drive_description": null,
+    "memo": "",
+    "title": "エビマヨ弁当",
+    "analysis": {
+      "is_bento": true,
+      "title": "エビマヨ弁当",
+      "bento_bbox": {
+        "x0": 0.17,
+        "y0": 0.19,
+        "x1": 0.82,
+        "y1": 0.84
+      },
+      "dishes": [
+        {
+          "name": "白ご飯",
+          "x": 0.5,
+          "y": 0.28
+        },
+        {
+          "name": "エビマヨ",
+          "x": 0.5,
+          "y": 0.4,
+          "note": "パセリ添え"
+        },
+        {
+          "name": "レタス",
+          "x": 0.66,
+          "y": 0.46
+        },
+        {
+          "name": "卵焼き",
+          "x": 0.35,
+          "y": 0.54
+        },
+        {
+          "name": "ウインナー",
+          "x": 0.62,
+          "y": 0.65,
+          "note": "切り込み入り"
+        },
+        {
+          "name": "豆苗とちくわ",
+          "x": 0.3,
+          "y": 0.69,
+          "note": "和え物"
+        },
+        {
+          "name": "ミニトマト",
+          "x": 0.58,
+          "y": 0.75
+        }
+      ],
+      "main": "other",
+      "tone": "other",
+      "box": "プラ容器（小判型・1段）",
+      "highlights": [
+        "ぷりぷりエビマヨが主役",
+        "ふわっと黄色い卵焼き",
+        "花の形に切り込んだウインナー",
+        "ミニトマトと豆苗で彩りプラス"
+      ],
+      "prep": {
+        "night": [
+          "豆苗とちくわの和え物",
+          "卵焼き"
+        ],
+        "morning": [
+          "エビマヨ",
+          "ウインナー",
+          "レタス・ミニトマトを詰める"
+        ],
+        "stock": [
+          {
+            "name": "豆苗とちくわの和え物",
+            "keep": "冷蔵2日"
+          },
+          {
+            "name": "卵焼き",
+            "keep": "冷蔵1日"
+          }
+        ],
+        "tip": "和え物と卵焼きは前の晩に作り、朝はエビマヨとウインナーを焼くだけ。ご飯は冷ましてから詰めます。"
+      }
+    },
+    "variant": {
+      "format": "reel",
+      "cta": "question",
+      "reel_hook": "none",
+      "hashtag_count": 5,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker",
+      "finish": "none"
+    },
+    "variant_planned": {
+      "format": "reel",
+      "cta": "question",
+      "reel_hook": "none",
+      "hashtag_count": 5,
+      "title_style": "plain",
+      "caption_length": "short",
+      "pen": "marker",
+      "finish": "none"
+    },
+    "caption": "エビマヨ弁当\n☆白ご飯\n☆エビマヨ\n☆レタス\n☆卵焼き\n☆ウインナー\n☆豆苗とちくわ\n☆ミニトマト\n\n在宅の旦那さんへ、平日のお昼のエビマヨ弁当\n☆白ご飯\n☆エビマヨ\n☆卵焼き\n☆花ウインナー\n☆豆苗とちくわ\n☆レタス・ミニトマト\n\nぷりぷりエビマヨと黄色い卵焼きで彩りよくできたよ。今日も在宅おつかれさま、みなさんはエビマヨ好き？🍱\n\n#在宅だんな弁当\n#わっぱ弁当\n#エビマヨ弁当\n#卵焼き\n#お弁当記録",
+    "image_urls": [
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261213-184007-1AQ3F54o-1.jpg",
+      "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261213-184007-1AQ3F54o-2.jpg"
+    ],
+    "error": null,
+    "video_url": "https://raw.githubusercontent.com/nkud/bento-insta/media/media/20261213-184007-1AQ3F54o-reel.mp4",
+    "audio": {
+      "id": "2820423045000557",
+      "title": "Sun Up",
+      "artist": "LAVLO",
+      "query": "picnic",
+      "preview": null
+    },
+    "issue_number": 17,
+    "status": "draft"
   }
 ]
