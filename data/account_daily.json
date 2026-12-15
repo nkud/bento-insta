@@ -173,11 +173,24 @@
     "reach": 104,
     "reach_non_follower": 102,
     "reach_follower": 2,
-    "views": 119,
-    "views_non_follower": 111,
+    "views": 120,
     "views_follower": 8,
+    "views_non_follower": 112,
     "profile_views": 2,
     "accounts_engaged": 1,
+    "profile_links_taps": 0,
+    "followers": 2
+  },
+  {
+    "date": "2026-12-14",
+    "reach": 219,
+    "reach_non_follower": 217,
+    "reach_follower": 2,
+    "views": 231,
+    "views_follower": 5,
+    "views_non_follower": 226,
+    "profile_views": 2,
+    "accounts_engaged": 0,
     "profile_links_taps": 0,
     "followers": 2
   }
