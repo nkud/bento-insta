@@ -70,6 +70,11 @@ def sync(ig, posts: list) -> list[dict]:
     return new
 
 
+def _kana(t: str) -> str:
+    """ひらがなをカタカナにそろえる（「えびマヨ」と「エビマヨ」を同じとみなす）。"""
+    return re.sub(r"[ぁ-ん]", lambda m: chr(ord(m.group()) + 0x60), t)
+
+
 def _words(rec: dict) -> list[str]:
     """下書きが指す料理名（「エビマヨ弁当」→「エビマヨ」）。"""
     t = re.sub(r"(弁当|お弁当)$", "", rec.get("title") or "").strip()
@@ -86,7 +91,7 @@ def match_app_post(rec: dict, posts: list) -> dict | None:
             continue
         gap = dt.datetime.fromisoformat(p["posted_at"]) - t0
         if dt.timedelta(0) <= gap <= dt.timedelta(days=3) \
-                and any(w in (p.get("caption") or "") for w in _words(rec)):
+                and any(_kana(w) in _kana(p.get("caption") or "") for w in _words(rec)):
             return p
     return None
 

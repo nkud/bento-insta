@@ -89,7 +89,7 @@ def test_tidy_closes_used_and_old_but_not_fresh_or_scheduled():
     posts = [draft(1, days=2), draft(2, "唐揚げ弁当", days=8), draft(3, "鮭弁当", days=2),
              draft(4, "鮭弁当", days=9, status="scheduled"),
              draft(5, "鮭弁当", days=9, reopened_at=(NOW - dt.timedelta(days=1)).isoformat()),
-             app_post(7, "エビマヨ美味しい", days=1)]
+             app_post(7, "えびマヨ美味しい", days=1)]
     got = {r["issue_number"]: s for r, s, _ in appsync.tidy_plan(posts, load_config(), NOW)}
     assert got == {1: "used_app", 2: "expired"}
 
