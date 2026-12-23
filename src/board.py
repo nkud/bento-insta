@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import re
 
 import requests
 
@@ -72,7 +73,7 @@ def alerts(posts: list, cfg: dict) -> list[str]:
         if p.get("status") == "draft" and p.get("drive_created"):
             age = now - dt.datetime.fromisoformat(p["drive_created"].replace("Z", "+00:00"))
             if age > dt.timedelta(days=4):
-                out.append(f"💤 {_link(p)} {p.get('title')} が {age.days} 日間確認待ちのままです")
+                out.append(f"💤 {_link(p)} {p.get('title')} が {age.days} 日間確認待ちのままです（7日で自動で閉じます）")
     # 成果の異常：届いていない・フォロワーが増えない（仕組みが動いていても気づけるように）
     done = sorted((p for p in posts if p.get("status") == "posted" and not p.get("ig_missing")
                    and isinstance(((p.get("snapshots") or {}).get("24") or {}).get("reach"), (int, float))),
@@ -94,10 +95,45 @@ def alerts(posts: list, cfg: dict) -> list[str]:
     return out
 
 
+def alert_key(text: str) -> str:
+    """同じ異常かどうかの目印。「12 日間」「35 分」のように毎回変わる数字は無視する（同じ通知を繰り返さないため）。"""
+    head = re.sub(r"\d+\s*(日間|分)", "", text.split("（")[0])
+    return hashlib.sha1(head.encode()).hexdigest()[:12]
+
+
+def _median(xs: list) -> float:
+    xs = sorted(xs)
+    n = len(xs)
+    return 0.0 if not n else (xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2)
+
+
+def good_news(posts: list, state: dict) -> list[str]:
+    """伸びた投稿と、新しいコメント。見つけたら1回だけ知らせる。state を更新する。"""
+    done = [p for p in posts if p.get("status") == "posted" and not p.get("ig_missing") and p.get("ig_media_id")
+            and isinstance((p.get("metrics") or {}).get("reach"), (int, float))]
+    done.sort(key=lambda p: p.get("posted_at") or "")
+    hits, seen = set(state.get("hits") or []), dict(state.get("comments") or {})
+    out = []
+    for i, p in enumerate(done):
+        m, pid = p["metrics"], str(p["ig_media_id"])
+        link = f"[{p.get('title')}]({p.get('permalink')})"
+        usual = _median([q["metrics"]["reach"] for q in done[:i][-10:]])
+        if m["reach"] >= max(500, usual * 5) and pid not in hits:
+            hits.add(pid)
+            out.append(f"🔥 {link} が伸びています（{int(m['reach']):,}人、平均視聴 {m.get('avg_watch_s') or '—'}秒）。"
+                       "プロフィールに固定して、1週間以内に同じ撮り方で別メニューを出すと、伸びた理由を確かめられます")
+        n = int(m.get("comments") or 0)
+        if n > int(seen.get(pid, 0)):
+            out.append(f"💬 {link} にコメントが付いています（{n}件）。当日中に返事をすると、やりとりが続きやすくなります")
+        seen[pid] = n
+    state["hits"], state["comments"] = sorted(hits), seen
+    return out
+
+
 def body(posts: list, al: list[str]) -> str:
     now = now_jst()
     sched = sorted((p for p in posts if p.get("status") == "scheduled"), key=lambda p: p.get("scheduled_at") or "")
-    drafts = [p for p in posts if p.get("status") == "draft"]
+    drafts = [p for p in posts if p.get("status") in ("draft", "idea")]
     posted = sorted((p for p in posts if p.get("status") == "posted" and not p.get("ig_missing")),
                     key=lambda p: p.get("posted_at") or "", reverse=True)[:7]
     L = [f"_自動で更新しています（最終更新 {_fmt(now.isoformat())}）。異常があるとコメントでお知らせします。_", ""]
@@ -114,22 +150,24 @@ def body(posts: list, al: list[str]) -> str:
     days |= {dt.datetime.fromisoformat(p["posted_at"]).date() for p in posted if p.get("posted_at")}
     free = [now.date() + dt.timedelta(days=i) for i in range(0, 8)]
     free = [d for d in free if d.weekday() < 5 and d not in days]
-    if free:
+    if free and sched:
         L += ["", "空いている平日: " + "、".join(f"{d.month}/{d.day}({WD[d.weekday()]})" for d in free)]
-    L += ["", "## 📝 確認待ちの下書き", ""]
+    L += ["", "## 📝 キャプション案・下書き", ""]
     L += [f"- {_link(p)} {p.get('title')}" for p in drafts] or ["ありません。"]
     L += ["", "## 📮 最近の投稿", ""]
     if posted:
-        L += ["| 投稿 | お弁当 | リーチ | いいね | 保存 | シェア | 予約とのずれ |", "|---|---|---:|---:|---:|---:|---:|"]
+        L += ["| 投稿 | お弁当 | 届いた人数 | 平均視聴 | いいね | 保存 | コメント | 出し方 |",
+              "|---|---|---:|---:|---:|---:|---:|---|"]
         for p in posted:
             m = p.get("metrics") or {}
             v = lambda k: "—" if m.get(k) is None else str(m.get(k))  # noqa: E731
-            d = "—" if p.get("delay_min") is None else f"{p['delay_min']:+.0f}分"
+            how = "アプリ" if p.get("source") == "app" else "自動"
+            w = "—" if m.get("avg_watch_s") is None else f"{m['avg_watch_s']}秒"
             link = f"[{p.get('title')}]({p['permalink']})" if p.get("permalink") else p.get("title")
-            L += [f"| {_fmt(p['posted_at'])} | {link} | {v('reach')} | {v('likes')} | {v('saved')} | {v('shares')} | {d} |"]
+            L += [f"| {_fmt(p['posted_at'])} | {link} | {v('reach')} | {w} | {v('likes')} | {v('saved')} | {v('comments')} | {how} |"]
     else:
         L += ["まだありません。"]
-    L += ["", "---", "下書きの操作は各 Issue に「出して」「明日7時半に」などとコメントするか、本文のチェック欄を使ってください。"]
+    L += ["", "---", "アプリから出した投稿も自動で記録します。Drive に写真を入れるとキャプション案が届きます。画像つきの下書きがほしいときは、案の Issue に「下書き作って」とコメントしてください。"]
     return "\n".join(L)
 
 
@@ -153,7 +191,8 @@ def week_digest(posts: list, now: dt.datetime) -> str | None:
     f_old = next((h["followers"] for h in reversed(hist) if dt.datetime.fromisoformat(h["at"]) < last_mon), None)
     fmt = lambda v: "—" if v is None else str(v)  # noqa: E731
     L = [f"## 🗓 先週のまとめ（{last_mon.month}/{last_mon.day}〜{(mon - dt.timedelta(days=1)).month}/{(mon - dt.timedelta(days=1)).day}）", ""]
-    L += [f"- 投稿：{len(wk)}件（リール {reels}・カルーセル {len(wk) - reels}）"]
+    app = sum(1 for p in wk if p.get("source") == "app")
+    L += [f"- 投稿：{len(wk)}件（アプリから {app}・自動 {len(wk) - app}／リール {reels}）"]
     r, rn, rp = tot(last_mon, "reach"), tot(last_mon, "reach_non_follower"), tot(last_mon - dt.timedelta(days=7), "reach")
     L += [f"- 届いた人数（アカウント全体）：{fmt(r)}人（うちフォロワー以外 {fmt(rn)}人）　前の週 {fmt(rp)}人"]
     L += [f"- プロフィールを見た人：{fmt(tot(last_mon, 'profile_views'))}人"]
@@ -161,6 +200,10 @@ def week_digest(posts: list, now: dt.datetime) -> str | None:
         diff = "" if f_old is None else f"（{f_now - f_old:+d}）"
         L += [f"- フォロワー：{f_now}人{diff}"]
     best = max(wk, key=lambda p: (p.get("metrics") or {}).get("reach") or 0, default=None)
+    watch = [(p.get("metrics") or {}).get("avg_watch_s") for p in wk]
+    watch = [w for w in watch if isinstance(w, (int, float))]
+    if watch:
+        L += [f"- リールの平均視聴：{_median(watch):.1f}秒（中央値）"]
     if best and (best.get("metrics") or {}).get("reach"):
         L += [f"- 一番届いた投稿：[{best.get('title')}]({best.get('permalink')})（{best['metrics']['reach']}人）"]
     if ins.get("vs_last_week"):
@@ -208,11 +251,14 @@ def main():
     n = find_or_create(state)
     gh.update_issue(n, body=body(posts, al))
     seen = set(state.get("alerted", []))
-    keys = {hashlib.sha1(a.split("（")[0].encode()).hexdigest()[:12]: a for a in al}
+    keys = {alert_key(a): a for a in al}
     new = [a for k, a in keys.items() if k not in seen]
     if new:
         gh.comment(n, "🔔 気になることがあります\n\n" + "\n".join(f"- {a}" for a in new))
     state["alerted"] = sorted(set(keys) | (seen & set(keys)))   # 解消したものは忘れる（再発したらまた知らせる）
+    news = good_news(posts, state)
+    if news:
+        gh.comment(n, "🎉 お知らせ\n\n" + "\n".join(f"- {x}" for x in news))
     # 週次まとめ：月曜（考察が今週できていれば）か、火曜以降でもまだならコメントする
     now = now_jst()
     week = now.strftime("%G-W%V")

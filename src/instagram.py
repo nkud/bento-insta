@@ -59,8 +59,17 @@ class IG:
                            children=",".join(children), caption=caption, **extra)
         self._wait(parent["id"])
         media = self.post(f"{self.user_id}/media_publish", creation_id=parent["id"])
-        info = self.get(media["id"], fields="id,permalink,timestamp")
-        return info
+        return self._published(media["id"])
+
+    def _published(self, media_id: str) -> dict:
+        """公開できた投稿の情報。リンクの取得に失敗しても投稿は済んでいるので、エラーにしない（二重投稿を防ぐ）。"""
+        for _ in range(3):
+            try:
+                return self.get(media_id, fields="id,permalink,timestamp")
+            except Exception as e:  # noqa: BLE001
+                print(f"投稿のリンクを取得できませんでした: {e}")
+                time.sleep(3)
+        return {"id": media_id}
 
     def reel_container(self, video_url: str, caption: str, cover_url: str | None = None,
                        audio_id: str | None = None, collaborators: list[str] | None = None,
@@ -82,7 +91,7 @@ class IG:
                      audio_id: str | None = None, collaborators: list[str] | None = None) -> dict:
         cid = self.reel_container(video_url, caption, cover_url, audio_id=audio_id, collaborators=collaborators)
         media = self.post(f"{self.user_id}/media_publish", creation_id=cid)
-        return self.get(media["id"], fields="id,permalink,timestamp")
+        return self._published(media["id"])
 
     # ---- 音源（Meta の Sound Collection など、第三者の利用が許可された曲）
     def search_audio(self, query: str | None = None, audio_type: str = "music") -> list[dict]:
@@ -93,6 +102,12 @@ class IG:
         return res.get("audio") or res.get("data") or []
 
     # ---- 指標
+    def recent_media(self, limit: int = 50) -> list[dict]:
+        """最近の投稿（アプリから出したものも含む）。"""
+        return self.get(f"{self.user_id}/media", limit=limit,
+                        fields="id,caption,media_type,media_product_type,permalink,timestamp,"
+                               "thumbnail_url,media_url").get("data", [])
+
     def media_fields(self, media_id: str) -> dict:
         return self.get(media_id, fields="like_count,comments_count,timestamp,permalink")
 

@@ -7,6 +7,11 @@ drive:
   folder_id: ""
 
 posting:
+  # support = 奥さんがアプリで投稿するのを支える（新しい写真にはキャプション案だけを作る）
+  # auto    = 写真から画像つきの下書きを自動で作る（12/22 までの動き）
+  # support でも、写真の「説明」に『下書き』と書くか、案の Issue で「下書き作って」とコメントすれば下書きを作る。
+  mode: support
+  close_after_days: 7           # 使われなかった下書き・案を閉じるまでの日数
   # 写真は「下書き」Issue になり、コメント（/post など）で承認したものだけ投稿されます。
   max_drafts_per_run: 10        # 1回の実行で作る下書きの最大数
   max_retries: 3                # 下書き作成に失敗した写真を何回まで再挑戦するか
@@ -63,6 +68,9 @@ reel:
     queries: [lunch, cooking, cafe, morning, happy, picnic, acoustic, lofi]   # 曲を探すキーワード（クリスマス曲などは自動で除外）
 
 experiment:
+  # false のあいだは実験を止める。今の反応率（約0.45%）では2倍の差を見抜くのにも各41件ほど要るため、
+  # 当面はアプリの投稿の「平均視聴秒数」と「届いた人数」を見る（12/23〜）。
+  enabled: false
   # 同時に試すのは2つまで。order の順に試行し、決着したら次の軸が始まる。
   # 試行中の軸は各パターンを均等にランダムで割り当てる（勝ちに寄せない）。決着した軸は勝ちパターンを使う。
   max_active: 2
@@ -70,8 +78,8 @@ experiment:
   # phase の上げ方で全投稿をそろえる。大きな変更は phase を変えて、前後の週のリーチで比べる。
   pause_until_reach: 10
   phase:
-    label: リール＋曲
-    since: "2026-12-04"
+    label: アプリから奥さんが投稿（仕組みは記録と案づくりで支える）
+    since: "2026-12-10"
     variant: {format: reel}
   order: [format, cta, reel_hook, hashtag_count, title_style, caption_length, pen]
   dimensions:

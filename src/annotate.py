@@ -13,8 +13,6 @@ import random
 
 from PIL import Image, ImageDraw, ImageFilter, ImageStat
 
-from common import FONTS
-
 import handwriting
 
 # 文字の書き方
@@ -136,16 +134,20 @@ def _jitter_line(draw, pts, fill, width, rng):
         draw.ellipse((x - r, y - r, x + r, y + r), fill=fill)
 
 
-def _swoosh(draw, p0, p1, bend, fill, rng, width=3):
-    """ゆるくカーブした線の途中に、くるっと小さな輪（ℓ のような）を入れる。矢じりなし。"""
+def _curve(p0, p1, bend, n=48):
     (x0, y0), (x1, y1) = p0, p1
     dx, dy = x1 - x0, y1 - y0
     dist = math.hypot(dx, dy) or 1
     nx, ny = -dy / dist, dx / dist
     mx, my = (x0 + x1) / 2 + nx * bend * dist, (y0 + y1) / 2 + ny * bend * dist
+    return [((1 - t) ** 2 * x0 + 2 * (1 - t) * t * mx + t ** 2 * x1,
+             (1 - t) ** 2 * y0 + 2 * (1 - t) * t * my + t ** 2 * y1) for t in [i / n for i in range(n + 1)]]
+
+
+def _swoosh(draw, p0, p1, bend, fill, rng, width=3):
+    """ゆるくカーブした線の途中に、くるっと小さな輪（ℓ のような）を入れる。矢じりなし。"""
     n = 48
-    pts = [((1 - t) ** 2 * x0 + 2 * (1 - t) * t * mx + t ** 2 * x1,
-            (1 - t) ** 2 * y0 + 2 * (1 - t) * t * my + t ** 2 * y1) for t in [i / n for i in range(n + 1)]]
+    pts = _curve(p0, p1, bend, n)
     # 輪を入れる位置（ラベル寄り or おかず寄り）
     k = int(n * rng.choice((0.22, 0.25, 0.78)))
     (ax, ay), (bx, by) = pts[k - 1], pts[k + 1]
@@ -275,6 +277,106 @@ def _assign(items, bento_px, W, H, title_bottom):
         used[i["side"]] += (i["h"] + GAP) if i["side"] in "LR" else (i["w"] + 34)
 
 
+# ---------------------------------------------------------------- 重ならない配置を探す
+def _box(i, pad=0):
+    return (i["cx"] - i["w"] / 2 - pad, i["cy"] - i["h"] / 2 - pad, i["cx"] + i["w"] / 2 + pad, i["cy"] + i["h"] / 2 + pad)
+
+
+def _overlap(a, b) -> float:
+    return max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+
+
+def _on_food(box, bento) -> float:
+    """文字の枠が弁当箱（角の丸い四角とみなす）にかかっている割合。"""
+    bx0, by0, bx1, by1 = bento
+    cx, cy, rx, ry = (bx0 + bx1) / 2, (by0 + by1) / 2, (bx1 - bx0) / 2, (by1 - by0) / 2
+    hit = 0
+    for a in range(5):
+        for b in range(5):
+            x = box[0] + (box[2] - box[0]) * a / 4
+            y = box[1] + (box[3] - box[1]) * b / 4
+            hit += ((x - cx) / rx) ** 4 + ((y - cy) / ry) ** 4 < 1
+    return hit / 25
+
+
+def _leader(i):
+    """引き出し線の始点と終点。短くて要らないときは None。"""
+    box, ex, ey = _box(i), i["px"], i["py"]
+    sx, sy = min(max(ex, box[0]), box[2]), min(max(ey, box[1]), box[3])
+    dist = math.hypot(ex - sx, ey - sy)
+    if dist <= 70:
+        return None
+    ux, uy = (ex - sx) / dist, (ey - sy) / dist
+    return (sx + ux * 14, sy + uy * 14), (ex - ux * 26, ey - uy * 26)
+
+
+def _cross(a, b) -> bool:
+    (p1, p2), (p3, p4) = a, b
+
+    def side(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    return side(p1, p2, p3) * side(p1, p2, p4) < 0 and side(p3, p4, p1) * side(p3, p4, p2) < 0
+
+
+def _through(line, box) -> bool:
+    (x0, y0), (x1, y1) = line
+    return any(box[0] < x0 + (x1 - x0) * t / 12 < box[2] and box[1] < y0 + (y1 - y0) * t / 12 < box[3] for t in range(13))
+
+
+def layout_cost(items, W, H, title_box, bento) -> float:
+    """小さいほど良い配置。文字の重なり・料理への重なり・線の交差・はみ出しを数える。"""
+    boxes = [_box(i, 6) for i in items]
+    lines = [_leader(i) for i in items]
+    c = 0.0
+    for k, b in enumerate(boxes):
+        c += 40 * _overlap(b, title_box) / 1000
+        c += 60 * _on_food(b, bento)
+        c += 0.5 * (max(0, 20 - b[0]) + max(0, 16 - b[1]) + max(0, b[2] - W + 20) + max(0, b[3] - H + 16))
+        if lines[k]:
+            c += math.dist(*lines[k]) / 120
+        for j in range(len(boxes)):
+            if j < k:
+                c += 40 * _overlap(b, boxes[j]) / 1000
+                if lines[k] and lines[j] and _cross(lines[k], lines[j]):
+                    c += 14
+            if j != k and lines[k] and _through(lines[k], boxes[j]):
+                c += 10
+    return c
+
+
+def _place(items, sides, bento, W, H, title_bottom):
+    for i, (s, vert) in zip(items, sides):
+        i["side"], i["vertical"] = s, vert
+        i["w"], i["h"] = (i["vw"], i["vh"]) if vert else (i["hw"], i["hh"])
+    _resolve(items, W, H, title_bottom, bento)
+
+
+def _search(items, bento, W, H, title_bottom, title_box, rng, steps=900):
+    """いまの配置から、置く辺と縦横を少しずつ変えて、重なりと交差の少ない配置を探す。"""
+    def options(i):
+        base = [i["place"]] if i.get("place") in ("T", "B", "L", "R") else list("TBLR")
+        return [(s, False) for s in base] + [(s, True) for s in base if s in "LR" and i["can_vert"]]
+    opts = [options(i) for i in items]
+    best = [(i["side"], i["vertical"]) for i in items]
+    best = [b if b in o else o[0] for b, o in zip(best, opts)]
+    _place(items, best, bento, W, H, title_bottom)
+    cost = layout_cost(items, W, H, title_box, bento)
+    cur, cur_cost = list(best), cost
+    for n in range(steps if items else 0):
+        trial = list(cur)
+        for k in rng.sample(range(len(items)), min(len(items), rng.choice((1, 1, 2)))):
+            trial[k] = rng.choice(opts[k])
+        _place(items, trial, bento, W, H, title_bottom)
+        c = layout_cost(items, W, H, title_box, bento)
+        heat = 8 * (1 - n / steps) + 0.05
+        if c < cur_cost or rng.random() < math.exp((cur_cost - c) / heat):
+            cur, cur_cost = trial, c
+            if c < cost:
+                best, cost = list(trial), c
+    _place(items, best, bento, W, H, title_bottom)
+    return cost, best
+
+
 def render(img: Image.Image, title: str, dishes_px: list[dict], bento_px: tuple,
            variant: dict, date=None, seed: int = 0, show_notes: bool = False,
            uniform_ink: bool = True) -> Image.Image:
@@ -283,8 +385,6 @@ def render(img: Image.Image, title: str, dishes_px: list[dict], bento_px: tuple,
     rng = random.Random(seed)
     W, H = img.size
     base = img.convert("RGBA")
-    f_label, f_note = _pen(variant, 54), _pen(variant, 36)
-    bx0, by0, bx1, by1 = bento_px
 
     # ---- タイトル（長ければ小さく）
     t_text = _title(title, variant.get("title_style", "kakko"), date)
@@ -296,26 +396,40 @@ def render(img: Image.Image, title: str, dishes_px: list[dict], bento_px: tuple,
     t_center = (W / 2, 34 + th / 2)
     title_bottom = 34 + th + 12
 
-    # ---- ラベルの大きさ（横書き・縦書きの両方を測っておく）
-    items = []
-    for d in dishes_px:
-        name = d["name"]
-        h_lines = _wrap(name, 6)
-        hw, hh = _measure(h_lines, f_label)
-        note = f"({d['note']})" if d.get("note") and show_notes else ""
-        n_lines = _wrap(note, 8) if note else []
-        if n_lines:
-            nw, nh = _measure(n_lines, f_note)
-            hw, hh = max(hw, nw), hh + nh + 2
-        vw, vh = _measure([name], f_label, vertical=True)
-        if note:
-            nvw, nvh = _measure([note], f_note, vertical=True)
-            vw, vh = vw + nvw, max(vh, nvh)
-        items.append({**d, "h_lines": h_lines, "n_lines": n_lines, "note": note,
-                      "hw": hw, "hh": hh, "vw": vw, "vh": vh,
-                      "can_vert": len(name) <= 7 and len(note) <= 10})
-    _assign(items, bento_px, W, H, title_bottom)
-    _resolve(items, W, H, title_bottom, bento_px)
+    # ---- ラベルの大きさと配置。重なるなら文字を少しずつ小さくして、いちばん良い配置を使う
+    t_pad = (W / 2 - tw / 2 - 50, 0, W / 2 + tw / 2 + 50, title_bottom)
+
+    def measured(size_l: int, size_n: int):
+        fl, fn = _pen(variant, size_l), _pen(variant, size_n)
+        out = []
+        for d in dishes_px:
+            name = d["name"]
+            h_lines = _wrap(name, 6)
+            hw, hh = _measure(h_lines, fl)
+            note = f"({d['note']})" if d.get("note") and show_notes else ""
+            n_lines = _wrap(note, 8) if note else []
+            if n_lines:
+                nw, nh = _measure(n_lines, fn)
+                hw, hh = max(hw, nw), hh + nh + 2
+            vw, vh = _measure([name], fl, vertical=True)
+            if note:
+                nvw, nvh = _measure([note], fn, vertical=True)
+                vw, vh = vw + nvw, max(vh, nvh)
+            out.append({**d, "h_lines": h_lines, "n_lines": n_lines, "note": note,
+                        "hw": hw, "hh": hh, "vw": vw, "vh": vh,
+                        "can_vert": len(name) <= 7 and len(note) <= 10})
+        return fl, fn, out
+
+    tried = []
+    for size_l in (54, 48, 43):
+        fl, fn, cand = measured(size_l, round(size_l * 2 / 3))
+        _assign(cand, bento_px, W, H, title_bottom)
+        c, _ = _search(cand, bento_px, W, H, title_bottom, t_pad, random.Random(seed + size_l))
+        c += (54 - size_l) * 0.6                      # 同じくらいなら大きい文字を選ぶ
+        tried.append((c, len(tried), fl, fn, cand))
+        if c < 12:
+            break
+    _, _, f_label, f_note, items = min(tried, key=lambda t: t[:2])
 
     # ---- 描画
     layers = {WHITE: Image.new("RGBA", base.size, (0, 0, 0, 0)),
@@ -326,6 +440,7 @@ def render(img: Image.Image, title: str, dishes_px: list[dict], bento_px: tuple,
     if variant.get("title_style", "kakko") == "kakko":
         _slashes(ImageDraw.Draw(layers[ink]), t_box, ink, rng)
 
+    drawn_segs: list = []
     for i in items:
         box = (i["cx"] - i["w"] / 2, i["cy"] - i["h"] / 2, i["cx"] + i["w"] / 2, i["cy"] + i["h"] / 2)
         ink = WHITE if uniform_ink else _ink_for(img, box)
@@ -350,17 +465,21 @@ def render(img: Image.Image, title: str, dishes_px: list[dict], bento_px: tuple,
         tile = tile.rotate(rng.uniform(-4, 4), resample=Image.BICUBIC, expand=True)
         layers[ink].alpha_composite(tile, (int(i["cx"] - tile.width / 2), int(i["cy"] - tile.height / 2)))
 
-        # 引き出し線：ラベルのおかず側の端 → おかずの手前
-        ex, ey = i["px"], i["py"]
-        sx = min(max(ex, box[0]), box[2])
-        sy = min(max(ey, box[1]), box[3])
-        dist = math.hypot(ex - sx, ey - sy)
-        if dist > 70:
-            ux, uy = (ex - sx) / dist, (ey - sy) / dist
-            sx, sy = sx + ux * 14, sy + uy * 14
-            ex, ey = ex - ux * 26, ey - uy * 26
-            bend = rng.uniform(0.18, 0.3) * rng.choice((-1, 1))
-            _swoosh(ImageDraw.Draw(layers[ink]), (sx, sy), (ex, ey), bend, ink, rng)
+        # 引き出し線：ラベルのおかず側の端 → おかずの手前。曲げる向きは、ほかの線・文字に当たらない方
+        line = _leader(i)
+        if line:
+            def bad(bend, line=line, me=i):
+                pts = _curve(*line, bend, 12)
+                segs = list(zip(pts, pts[1:]))
+                n = sum(_cross(s, t) for s in segs for t in drawn_segs)
+                n += sum(any(b[0] < x < b[2] and b[1] < y < b[3] for x, y in pts)
+                         for o in items if o is not me for b in [_box(o, 4)])
+                return n
+            bends = [sg * rng.uniform(0.10, 0.2) for sg in rng.sample((-1, 1), 2)]
+            bend = min(bends, key=bad)
+            pts = _curve(*line, bend, 12)
+            drawn_segs += list(zip(pts, pts[1:]))
+            _swoosh(ImageDraw.Draw(layers[ink]), *line, bend, ink, rng)
 
     out = _with_shadow(base, layers[WHITE], glow=(0, 0, 0))
     out = _with_shadow(out, layers[DARK], glow=(255, 255, 255))

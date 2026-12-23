@@ -195,7 +195,7 @@ def pending_text(number: int) -> str:
     return unicodedata.normalize("NFKC", "\n\n".join(texts)).strip()
 
 
-QUICK = {"post": "post_now", "slot12": "schedule", "slot18": "schedule", "slot": "schedule", "skip": "skip",
+QUICK = {"make": "make", "post": "post_now", "slot12": "schedule", "slot18": "schedule", "slot": "schedule", "skip": "skip",
          "fmt_reel": "none", "fmt_carousel": "none", "fmt_both": "none"}
 WD_JA = "月火水木金土日"
 
@@ -246,13 +246,53 @@ def main():
 def sweep() -> None:
     """返事をしていないコメントが残っている下書きを、まとめて見直して対応する（定期実行から呼ばれる）。"""
     for rec in load_json(POSTS_FILE, []):
-        if rec.get("status") in ("draft", "scheduled") and rec.get("issue_number"):
+        if rec.get("status") in ("draft", "scheduled", "idea") and rec.get("issue_number"):
             try:
                 if pending_text(rec["issue_number"]):
                     print(f"#{rec['issue_number']} に未対応のコメントがあるので対応します")
                     handle(rec["issue_number"])
             except Exception:  # noqa: BLE001  1件の失敗で他を止めない
                 traceback.print_exc()
+
+
+def idea_action(text: str) -> str:
+    """キャプション案へのコメントの意図：make=画像つきの下書きを作る / skip=使わない / again=案を作り直す。"""
+    if re.search(r"(いらない|使わない|やめ|不要|ボツ)", text) and len(text) <= 20:
+        return "skip"
+    if re.search(r"(下書き|画像|リール|カルーセル|投稿して|出して|予約)", text):
+        return "make"
+    return "again"
+
+
+def handle_idea(rec: dict, posts: list, cfg: dict, text: str, decision: dict | None) -> None:
+    number = rec["issue_number"]
+    act = decision.get("action") if decision else idea_action(text)
+    try:
+        if act == "skip":
+            rec["status"] = "skipped"
+            gh.comment(number, "🙅 この写真は使わないことにしました。")
+            gh.update_issue(number, state="closed")
+            return
+        import drive
+        svc, folder = drive.service(), env("DRIVE_FOLDER_ID") or cfg["drive"]["folder_id"]
+        if act == "make":
+            post.build_draft(svc, folder, rec, cfg, strat.load())
+            rec["status"] = "draft"
+            rec["reopened_at"] = now_jst().isoformat()        # 作った日から数え直す
+            gh.update_issue(number, title=f"🍱 下書き：{rec['title']}", body=post.issue_body(rec, strat.load()))
+            gh.set_labels(number, [post.DRAFT_LABEL])
+            gh.comment(number, "🍱 画像つきの下書きを作りました。上の内容でよければ「出して」や時刻をコメントしてください。")
+        else:
+            post.build_ideas(svc, folder, rec, cfg, strat.load(), extra=text)
+            gh.update_issue(number, body=post.idea_body(rec))
+            gh.comment(number, "✍️ 案を作り直しました。上の枠を見てください。")
+    except Exception as e:  # noqa: BLE001
+        traceback.print_exc()
+        rec["error"] = str(e)[:500]
+        error_comment(number, e)
+        raise
+    finally:
+        save_json(POSTS_FILE, posts)
 
 
 def handle(number: int, fallback_text: str = "", decision: dict | None = None) -> None:
@@ -276,6 +316,14 @@ def handle(number: int, fallback_text: str = "", decision: dict | None = None) -
         return
     if rec.get("status") == "posted":
         gh.comment(number, f"これはもう投稿済みです: {rec.get('permalink')}")
+        return
+
+    if rec.get("status") in ("expired", "used_app", "skipped"):      # 閉じた下書きへのコメント → また開く
+        rec.update({"status": "draft" if rec.get("image_urls") else "idea", "reopened_at": now_jst().isoformat()})
+        gh.update_issue(number, state="open")
+        save_json(POSTS_FILE, posts)
+    if rec.get("status") == "idea":
+        handle_idea(rec, posts, cfg, text, decision)
         return
 
     try:

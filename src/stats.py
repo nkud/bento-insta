@@ -91,6 +91,7 @@ def evaluate(posts: list, cfg: dict, old: dict | None = None) -> dict:
     """全投稿から、軸ごとの状態（試行中・決着・順番待ち）と各パターンの推定を作る。"""
     exp = cfg["experiment"]
     old = old or {}
+    posts = [p for p in posts if p.get("source") != "app"]   # アプリの投稿はパターンを割り当てていないので比べない
     rules = exp.get("rules", {})
     min_n, max_n = rules.get("min_n", 6), rules.get("max_n", 20)
     p_need, prior_reach = rules.get("decide_p", 0.95), rules.get("prior_reach", 200)
@@ -154,9 +155,14 @@ def evaluate(posts: list, cfg: dict, old: dict | None = None) -> dict:
     reaches = sorted(p["snapshots"]["24"]["reach"] for p in recent)
     median = reaches[len(reaches) // 2] if reaches else None
     paused = bool(pause_at) and (median is None or median < pause_at)
-    if paused:
+    off = exp.get("enabled", True) is False          # 人が止めた
+    paused = paused or off
+    if off:
+        why = "今の反応の数では差を見分けられないので止めています。「平均視聴秒数」と「届いた人数」の変化を見ます。"
+    elif paused:
         why = (f"1投稿のリーチ（投稿1日後、直近{len(reaches)}件の中央値）が {median} で、{pause_at} に届くまで実験は止めています。"
                if reaches else f"1投稿のリーチが {pause_at} に届くまで実験は止めています。")
+    if paused:
         for e in out.values():
             if e["status"] != "decided":
                 e.update({"status": "paused", "why": why})

@@ -55,8 +55,10 @@ def post_view(p: dict) -> dict:
         "reach": reach, "score": round(score, 2), "caption": p.get("caption", ""),
         "hashtags": p.get("hashtags", []),
         "groups": {**{k: str(v) for k, v in p.get("variant", {}).items()},
-                   "main": a.get("main", "other"), "tone": a.get("tone", "other"),
-                   "dish_count": "3品以下" if n <= 3 else ("4〜5品" if n <= 5 else "6品以上"),
+                   "source": "アプリ" if p.get("source") == "app" else "自動",
+                   # 料理の中身は、写真を読み取った投稿だけで比べる
+                   **({"main": a.get("main", "other"), "tone": a.get("tone", "other"),
+                       "dish_count": "3品以下" if n <= 3 else ("4〜5品" if n <= 5 else "6品以上")} if n else {}),
                    "weekday": WEEK[t.weekday()], "hour": _band(t.hour)},
     }
 
@@ -134,6 +136,20 @@ def week_numbers(today) -> dict:
     return {"this_week": tot(this), "last_week": tot(prev)}
 
 
+def posts_per_week(posts: list) -> dict:
+    """直近7日とその前の7日の投稿数（アプリからと自動の内訳）。"""
+    now = now_jst()
+    out = {"this_week": {"アプリ": 0, "自動": 0}, "last_week": {"アプリ": 0, "自動": 0}}
+    for p in posts:
+        if p.get("status") != "posted" or not p.get("posted_at"):
+            continue
+        d = (now - dt.datetime.fromisoformat(p["posted_at"])).total_seconds() / 86400
+        k = "this_week" if d < 7 else ("last_week" if d < 14 else None)
+        if k:
+            out[k]["アプリ" if p.get("source") == "app" else "自動"] += 1
+    return out
+
+
 def llm_insights(views, groups, tags, model, ev=None, posts=None, old=None, cfg=None) -> dict:
     from llm import call_tool
     posts = posts or []
@@ -145,7 +161,10 @@ def llm_insights(views, groups, tags, model, ev=None, posts=None, old=None, cfg=
               "format": (p.get("variant") or {}).get("format", "carousel"),
               "reach": (p.get("metrics") or {}).get("reach"), "views": (p.get("metrics") or {}).get("views"),
               "likes": (p.get("metrics") or {}).get("likes"), "saved": (p.get("metrics") or {}).get("saved"),
-              "follows": (p.get("metrics") or {}).get("follows"),
+              "comments": (p.get("metrics") or {}).get("comments"),
+              "avg_watch_s": (p.get("metrics") or {}).get("avg_watch_s"),
+              "posted_by": "奥さんがアプリから投稿" if p.get("source") == "app" else "自動（写真2枚から作った8秒の動画など）",
+              "caption_head": (p.get("caption") or "")[:80],
               "hashtags": p.get("hashtags"), "edited_by_human": bool(p.get("caption_edited"))} for p in recent]
     prev = (old or {}).get("insights") or {}
     payload = {
@@ -153,6 +172,7 @@ def llm_insights(views, groups, tags, model, ev=None, posts=None, old=None, cfg=
                   "phase": (cfg.get("experiment") or {}).get("phase"),
                   "pause_until_reach": (cfg.get("experiment") or {}).get("pause_until_reach")},
         "account_weeks": week_numbers(now_jst().date()),
+        "posts_per_week": posts_per_week(posts),
         "recent_posts": brief,
         "experiments": {d: {"status": e.get("status"), "why": e.get("why")} for d, e in ((ev or {}).get("experiments") or {}).items()},
         "groups": groups if not (ev or {}).get("paused") else "（データが少ないので省略）",
@@ -164,9 +184,13 @@ def llm_insights(views, groups, tags, model, ev=None, posts=None, old=None, cfg=
         "下のデータを読んで、今週の考察をまとめてください。\n\n"
         "# 書き方のルール\n"
         "- 数字の言い換えや『データ不足で何も言えない』だけの文は書かない。言えることがなければ短く、その代わり行動を具体的にする。\n"
-        "- stage.paused が true のときは、1投稿のリーチがほとんど無い段階。パターンの良し悪しではなく、"
-        "『なぜ届いていないか』と『届けるために今週やること』に集中する（リール、曲、投稿の続け方、プロフィール、"
-        "似たアカウントとの交流、共同投稿など。規約違反になる自動の いいね・フォロー は勧めない）。\n"
+        "- 投稿の主役は、奥さんがアプリから出すリール（posted_by）。仕組みの役割はその支え（記録・振り返り・キャプション案）。"
+        "奥さんの撮り方を尊重し、すでに投稿している本数（posts_per_week）を必ず確かめてから話す。投稿していないかのように書かない。\n"
+        "- まず見る数字は、平均視聴秒数（avg_watch_s）と届いた人数（reach）。1本だけ大きく伸びたときは、平均ではなく中央値で話し、"
+        "伸びた1本は『何が違ったか』の仮説と、次に確かめる1つの行動を書く。1件から決めつけない。\n"
+        "- 届いた人数に対してフォロワーが増えていなければ、プロフィール（固定・名前・自己紹介）やシリーズ化を考える。"
+        "規約違反になる自動の いいね・フォロー は勧めない。投稿時刻の固定など、効果の根拠がない指示はしない。\n"
+        "- previous_summary と previous_actions は、12/22 まではアプリの投稿を数えずに書かれていて、投稿数などが間違っていることがある。\n"
         "- actions は3つ（多くても4つ）。who は 奥さん / Naoki / 自動 のどれか。奥さんの手間は1日10分以内に収める。\n"
         "- vs_last_week は account_weeks の this_week と last_week を比べて書く（reach_non_follower＝フォロワー以外に届いた数）。\n"
         "- last_actions_review は previous_actions がどうだったかを、データから分かる範囲で書く。\n"
@@ -191,11 +215,38 @@ STYLE_TOOL = {
 }
 
 
+def learn_from_app(posts: list, model: str, old: dict) -> dict | None:
+    """奥さんがアプリで自分で書いたキャプションから好みを学ぶ（3件たまったらこちらを使う）。"""
+    import caption
+    from llm import call_tool
+    app = sorted((p for p in posts if p.get("source") == "app" and (p.get("caption") or "").strip()),
+                 key=lambda p: p.get("posted_at") or "")
+    if len(app) < 3:
+        return None
+    key = "app:" + ",".join(str(p.get("ig_media_id")) for p in app[-12:])
+    if (old.get("caption_style") or {}).get("key") == key:
+        return old["caption_style"]
+    data = [{"caption": p["caption"][:500], "reach": (p.get("metrics") or {}).get("reach"),
+             "avg_watch_s": (p.get("metrics") or {}).get("avg_watch_s")} for p in app[-12:]]
+    out = call_tool(model, STYLE_TOOL,
+                    "お弁当の Instagram で、奥さんがアプリで自分で書いて投稿したキャプションです。書き方の好み（長さ、語尾、改行、"
+                    "絵文字、書く内容と書かない内容、タグの付け方）をまとめてください。実際に見られる特徴だけを書き、"
+                    "一般論やおすすめは書かないでください。反応の数は参考で、件数が少ないので『こう書くと伸びる』とは書かないでください。"
+                    "comment_examples には、タグを除いた本文をそのまま入れてください。\n\n"
+                    + json.dumps(data, ensure_ascii=False), max_tokens=1500)
+    return {**out, "key": key, "source": "app", "from_posts": len(app[-12:]),
+            "usual_tags": caption.usual_tags(posts), "dish_list": caption.writes_list(posts),
+            "updated_at": now_jst().isoformat()}
+
+
 def learn_style(posts: list, model: str, old: dict) -> dict | None:
     """生成したキャプションと、奥さんが直して実際に投稿したキャプションの違いから好みを学ぶ。"""
     from llm import call_tool
+    from_app = learn_from_app(posts, model, old)
+    if from_app:
+        return from_app
     pairs = [{"generated": p.get("caption", "")[:600], "posted": p.get("caption_posted", "")[:600]}
-             for p in posts if p.get("status") == "posted" and p.get("caption_posted")]
+             for p in posts if p.get("status") == "posted" and p.get("caption_posted") and p.get("source") != "app"]
     if len(pairs) < 3:
         return old.get("caption_style")
     key = str(len(pairs)) + ":" + str(sum(len(x["posted"]) for x in pairs))

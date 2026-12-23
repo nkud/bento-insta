@@ -3,7 +3,7 @@
 リールはフォロワー以外にも届きやすいので、カルーセルと比べる実験の軸（format）として使う。
 - 9:16（1080×1920）。4:5 の写真の上下は、同じ写真をぼかして敷く（黒帯にしない）
 - 約8秒：写真 0〜3.6秒（ゆっくりズーム）→ 0.6秒で切り替え → 料理名 4.2〜8秒
-- 音なし（API では Instagram の音源を付けられないため。アプリで後から付けることはできる）
+- 動画自体は音なし。曲は投稿するときに Instagram の音源から付ける（post.pick_audio）
 """
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ def render(photo_jpeg: bytes, label_jpeg: bytes, seconds: float = 8.0, hook: lis
             stdin=subprocess.PIPE)
         for i in range(n):
             za = 1.0 + 0.06 * i / n                      # 写真はゆっくり寄る
-            zb = 1.0 + 0.03 * max(0, i - t1) / n
+            zb = 1.0                                     # 手書きの面は寄らない（端の文字が切れるため）
             if i < t1:
                 f = _frame(a_bg, a_fg, za)
                 if layer is not None and i < h_end:

@@ -319,7 +319,8 @@ def publish(rec: dict, cfg: dict) -> None:
     ig = IG(cfg["instagram"]["graph_version"], cfg["instagram"].get("host", "graph.facebook.com"))
     collab = rec.get("collaborators") or (cfg["instagram"].get("collaborators") or [])
     fmt = (rec.get("variant") or {}).get("format")
-    if fmt == "both" and rec.get("video_url"):
+    done = any(e.get("format") == "carousel" for e in rec.get("extra_media") or [])   # 前回カルーセルまで出せていた
+    if fmt == "both" and rec.get("video_url") and not done:
         # 両方：先にカルーセル（写真2枚・手書き）を出し、続けてリールを出す。記録の主はリール（届く量の比較用）
         try:
             extra = ig.publish_carousel(rec["image_urls"], text, collaborators=collab)
@@ -367,6 +368,54 @@ def publish(rec: dict, cfg: dict) -> None:
     gh.update_issue(rec["issue_number"], state="closed")
 
 
+IDEA_LABEL = "キャプション案"
+
+
+def idea_body(rec: dict) -> str:
+    """アプリで投稿するとき用の、キャプション案の Issue。"""
+    x = rec["ideas"]
+    tags = " ".join(x["hashtags"])
+    blocks = "\n\n".join(f"**案{i}**\n```text\n{t}\n\n{tags}\n```" for i, t in enumerate(x["ideas"], 1))
+    tip = f"\n🎬 **最初の2秒：** {x['shot_tip']}\n" if x.get("shot_tip") else ""
+    return f"""## ✍️ {rec['title']}
+
+アプリで投稿するときに、好きな案をコピーして使ってください（枠の右上のボタンでコピーできます）。
+
+{blocks}
+{tip}
+### ✅ ワンタップ操作
+- [ ] 画像つきの下書きも作る（これまでの自動投稿） <!-- quick:make -->
+- [ ] この写真は使わない <!-- quick:skip -->
+
+### 💬 コメントでも動きます
+- 「もっと短く」「クリスマスっぽく」→ 案を作り直す
+- 「下書き作って」→ 画像つきの下書きを作る
+
+<sub>写真: {rec['drive_name']}。アプリで投稿すると自動で閉じます（7日たっても閉じます）。</sub>
+<!-- drive_file_id: {rec['drive_file_id']} -->
+"""
+
+
+def build_ideas(svc, folder: str, rec: dict, cfg: dict, strategy: dict, extra: str = "") -> None:
+    """写真を読み取って、キャプション案だけを作る（画像は作らない・公開しない）。"""
+    import drive
+    f = {"id": rec["drive_file_id"], "name": rec["drive_name"], "description": rec.get("drive_description")}
+    note = drive.find_memo(svc, folder, f)
+    rec["attempts"] = rec.get("attempts", 0) + 1
+    if not rec.get("analysis"):
+        a = vision.analyze(open_image(drive.download(svc, f["id"])), note, cfg["claude"]["model"])
+        if not a.get("is_bento", True) and "弁当" not in note:
+            raise NotBento("お弁当の写真ではないと判定されました")
+        rec.update({"analysis": a, "title": a["title"]})
+    memo_all = (note + (f"\n書き方の希望: {extra}" if extra else "")).strip()
+    rec.update({"memo": note, "ideas": caption.ideas(rec["analysis"], memo_all, strategy, cfg), "error": None})
+
+
+def wants_draft(f: dict, cfg: dict) -> bool:
+    """画像つきの下書きを作るか。support のときは、写真の説明に「下書き」と書いたものだけ。"""
+    return cfg["posting"].get("mode", "auto") == "auto" or "下書き" in (f.get("description") or "")
+
+
 def publish_due(posts: list, cfg: dict) -> None:
     import time
 
@@ -403,7 +452,7 @@ def prepare_drafts(posts: list, cfg: dict, strategy: dict) -> int:
     if not folder:
         raise SystemExit("DRIVE_FOLDER_ID が未設定です")
     svc = drive.service()
-    by_id = {p["drive_file_id"]: p for p in posts}
+    by_id = {p["drive_file_id"]: p for p in posts if p.get("drive_file_id")}   # アプリの投稿には写真がない
     max_retry = cfg["posting"]["max_retries"]
     todo = [f for f in drive.list_images(svc, folder)
             if f["id"] not in by_id
@@ -422,6 +471,12 @@ def prepare_drafts(posts: list, cfg: dict, strategy: dict) -> int:
         if rec not in posts:
             posts.append(rec)
         try:
+            if not wants_draft(f, cfg):
+                build_ideas(svc, folder, rec, cfg, strategy)
+                rec["issue_number"] = gh.create_issue(f"✍️ キャプション案：{rec['title']}", idea_body(rec), [IDEA_LABEL])
+                rec["status"] = "idea"
+                print(f"キャプション案を作りました: #{rec['issue_number']} {rec['title']}")
+                continue
             build_draft(svc, folder, rec, cfg, strategy)
             rec["issue_number"] = gh.create_issue(f"🍱 下書き：{rec['title']}", issue_body(rec, strategy),
                                                   [DRAFT_LABEL])
@@ -462,6 +517,14 @@ def main():
     failed = prepare_drafts(posts, cfg, strategy)
     import approve
     approve.sweep()          # 返事をしていないコメントが残っていれば対応する
+    import appsync
+    try:
+        posts = load_json(POSTS_FILE, [])        # sweep で書き換わっているので読み直す
+        n = appsync.tidy(posts, cfg)
+        save_json(POSTS_FILE, posts)
+        print(f"使われなかった下書きを {n} 件閉じました")
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
     if failed:
         sys.exit(f"{failed} 枚の処理に失敗しました（上のエラーを確認）")
 

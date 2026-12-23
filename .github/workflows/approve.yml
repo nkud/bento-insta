@@ -25,6 +25,8 @@ jobs:
        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) &&
       github.event.sender.type != 'Bot' &&
       (contains(github.event.issue.labels.*.name, '下書き') ||
+       contains(github.event.issue.labels.*.name, 'キャプション案') ||
+       contains(github.event.issue.labels.*.name, '見送り') ||
        contains(github.event.issue.labels.*.name, '予約済み'))
     runs-on: ubuntu-latest
     timeout-minutes: 20

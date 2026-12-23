@@ -69,7 +69,8 @@ def post_rows(posts: list, cfg: dict) -> list[dict]:
         n = len(a.get("dishes", []))
         imgs = p.get("image_urls") or []
         rows.append({
-            "id": p["drive_file_id"],
+            "id": p.get("drive_file_id") or p.get("ig_media_id") or "",
+            "source": "app" if p.get("source") == "app" else "auto",
             "status": p.get("status") or "",
             "title": p.get("title") or p.get("drive_name") or "",
             "posted_at": posted.strftime("%Y-%m-%d %H:%M") if posted else "",
@@ -101,7 +102,7 @@ def post_rows(posts: list, cfg: dict) -> list[dict]:
             "permalink": p.get("permalink") or "",
             "issue_url": f"https://github.com/{REPO}/issues/{p['issue_number']}" if p.get("issue_number") else "",
             "error": (p.get("error") or "")[:200] if p.get("status") == "failed" else "",
-            "thumb": _thumb(imgs[1] if len(imgs) > 1 else (imgs[0] if imgs else "")) if k < THUMBS else "",
+            "thumb": _thumb(p.get("thumb_url") or (imgs[1] if len(imgs) > 1 else (imgs[0] if imgs else ""))) if k < THUMBS else "",
         })
     return rows
 
@@ -129,6 +130,8 @@ def insight_rows(strategy: dict) -> list[dict]:
             rows.append({"kind": kind, "text": ins[kind]})
     style = strategy.get("caption_style") or {}
     rows += [{"kind": "style", "text": r} for r in style.get("rules") or []]
+    if style.get("from_posts"):
+        rows.append({"kind": "style_from", "text": f"アプリで書いた{style['from_posts']}件"})
     if style.get("total"):
         rows.append({"kind": "edit_rate", "text": f"{style.get('edited', 0)}/{style['total']}"})
     if strategy.get("updated_at"):
