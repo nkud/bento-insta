@@ -9,6 +9,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import re
+import time
 
 import requests
 
@@ -225,11 +226,21 @@ def week_digest(posts: list, now: dt.datetime) -> str | None:
 def find_or_create(state: dict) -> int:
     n = state.get("issue")
     if n:
-        try:
-            if gh.get_issue(n).get("state") == "open":
-                return n
-        except Exception:  # noqa: BLE001
-            pass
+        # 読み取りの一時的な失敗で新しい Issue を作ってしまわないよう、「閉じている」「存在しない」と確かめたときだけ作り直す
+        for i in range(3):
+            try:
+                if gh.get_issue(n).get("state") == "open":
+                    return n
+                break
+            except requests.HTTPError as e:
+                if e.response is not None and e.response.status_code in (404, 410):
+                    break
+                err = e
+            except requests.RequestException as e:
+                err = e
+            time.sleep(3 * (i + 1))
+        else:
+            raise err
     n = gh.create_issue("📋 予定と運用の状態", "準備中…", [LABEL])
     state["issue"] = n
     # 固定（ピン留め）は権限によっては失敗するので、失敗しても続ける

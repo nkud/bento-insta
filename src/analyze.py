@@ -130,7 +130,15 @@ def week_numbers(today) -> dict:
         got = [rows[d] for d in days if d in rows]
         if not got:
             return None
-        return {k: sum((r.get(k) or 0) for r in got if isinstance(r.get(k), (int, float))) for k in keys} | {"days": len(got)}
+        out = {"days": len(got)}
+        for k in keys:                     # 取れていない指標は 0 にせず、載せない
+            vals = [r[k] for r in got if isinstance(r.get(k), (int, float))]
+            if vals:
+                out[k] = sum(vals)
+        f = [r["followers"] for r in got if isinstance(r.get("followers"), (int, float))]
+        if f:                              # days は新しい順
+            out["followers_end"], out["followers_change"] = f[0], f[0] - f[-1]
+        return out
     this = [(today - dt.timedelta(days=i)).isoformat() for i in range(1, 8)]
     prev = [(today - dt.timedelta(days=i)).isoformat() for i in range(8, 15)]
     return {"this_week": tot(this), "last_week": tot(prev)}
@@ -192,7 +200,7 @@ def llm_insights(views, groups, tags, model, ev=None, posts=None, old=None, cfg=
         "規約違反になる自動の いいね・フォロー は勧めない。投稿時刻の固定など、効果の根拠がない指示はしない。\n"
         "- previous_summary と previous_actions は、12/22 まではアプリの投稿を数えずに書かれていて、投稿数などが間違っていることがある。\n"
         "- actions は3つ（多くても4つ）。who は 奥さん / Naoki / 自動 のどれか。奥さんの手間は1日10分以内に収める。\n"
-        "- vs_last_week は account_weeks の this_week と last_week を比べて書く（reach_non_follower＝フォロワー以外に届いた数）。\n"
+        "- vs_last_week は account_weeks の this_week と last_week を比べて書く（reach_non_follower＝フォロワー以外に届いた数、followers_end＝いまのフォロワー数、followers_change＝その週の増減。載っていない項目には触れない）。\n"
         "- last_actions_review は previous_actions がどうだったかを、データから分かる範囲で書く。\n"
         "- recommended_hashtags には always_used_hashtags を入れない。今のお弁当に合う、具体的で使われていそうな日本語のタグを3〜6個。\n"
         "- experiments の status が decided 以外の軸について、勝ち負けを断定しない。\n\n"

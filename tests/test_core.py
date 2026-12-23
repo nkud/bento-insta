@@ -252,3 +252,30 @@ def test_labels_do_not_overlap_each_other_or_food():
         return sum(annotate._overlap(b[i], b[j]) for i in range(len(b)) for j in range(i)) \
             + sum(annotate._on_food(x, bento) for x in b)
     assert min(clash(i) for i in seen["all"]) == 0
+
+
+# ---- 運用ボード
+def test_board_issue_survives_temporary_errors(monkeypatch):
+    import requests
+    calls = []
+
+    def get_issue(n):
+        calls.append(n)
+        if len(calls) == 1:
+            raise requests.ConnectionError("一時的")
+        return {"state": "open"}
+    monkeypatch.setattr(github_api, "get_issue", get_issue)
+    monkeypatch.setattr(github_api, "create_issue", lambda *a: pytest.fail("作り直してはいけない"))
+    monkeypatch.setattr(board.time, "sleep", lambda s: None)
+    assert board.find_or_create({"issue": 8}) == 8
+    monkeypatch.setattr(github_api, "get_issue", lambda n: (_ for _ in ()).throw(requests.ConnectionError("落ちている")))
+    with pytest.raises(requests.ConnectionError):
+        board.find_or_create({"issue": 8})
+
+
+def test_week_numbers_do_not_invent_zero(monkeypatch):
+    day = dt.date(2026, 12, 23)
+    rows = [{"date": (day - dt.timedelta(days=i)).isoformat(), "reach": 10, "followers": 4 if i < 3 else 2} for i in range(1, 8)]
+    monkeypatch.setattr(analyze, "load_json", lambda *a: rows)
+    w = analyze.week_numbers(day)["this_week"]
+    assert w["reach"] == 70 and w["followers_change"] == 2 and "follows_and_unfollows" not in w
