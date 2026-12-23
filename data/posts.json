@@ -2587,7 +2587,7 @@
     ],
     "error": null,
     "issue_number": 16,
-    "status": "draft"
+    "status": "expired"
   },
   {
     "drive_file_id": "1AQ3F54oz_JYecy9NPt_8PboaWeiLGAaI",
@@ -2713,6 +2713,6 @@
       "preview": null
     },
     "issue_number": 17,
-    "status": "draft"
+    "status": "expired"
   }
 ]
