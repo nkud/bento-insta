@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-24T08:44:41.820499+09:00",
-  "n_posts": 18,
+  "updated_at": "2026-12-25T08:28:24.298036+09:00",
+  "n_posts": 16,
   "learning_active": true,
   "experiments": {
     "format": {
@@ -254,9 +254,9 @@
         "likes_mean": 0.0
       },
       "アプリ": {
-        "n": 5,
-        "mean": 0.17,
-        "likes_mean": 0.2
+        "n": 3,
+        "mean": 0.19,
+        "likes_mean": 7.3
       }
     },
     "main": {
@@ -322,31 +322,26 @@
         "likes_mean": 0.0
       },
       "火": {
-        "n": 4,
+        "n": 3,
         "mean": 0.0,
         "likes_mean": 0.0
       },
       "月": {
         "n": 3,
-        "mean": 0.0,
-        "likes_mean": 0.0
+        "mean": 0.19,
+        "likes_mean": 7.3
       },
       "金": {
         "n": 2,
         "mean": 0.0,
         "likes_mean": 0.0
-      },
-      "日": {
-        "n": 1,
-        "mean": 0.84,
-        "likes_mean": 1.0
       }
     },
     "hour": {
       "夕方 14-17時": {
-        "n": 4,
-        "mean": 0.21,
-        "likes_mean": 0.2
+        "n": 3,
+        "mean": 0.0,
+        "likes_mean": 0.0
       },
       "朝 5-9時": {
         "n": 2,
@@ -360,11 +355,11 @@
       },
       "昼 10-13時": {
         "n": 6,
-        "mean": 0.0,
-        "likes_mean": 0.0
+        "mean": 0.1,
+        "likes_mean": 3.7
       },
       "夜 18-21時": {
-        "n": 5,
+        "n": 4,
         "mean": 0.0,
         "likes_mean": 0.0
       }
@@ -376,9 +371,9 @@
         "likes_mean": 0.0
       },
       "reel": {
-        "n": 8,
+        "n": 6,
         "mean": 0.1,
-        "likes_mean": 0.1
+        "likes_mean": 3.7
       }
     },
     "finish": {
@@ -392,33 +387,33 @@
   "hashtags": [
     {
       "tag": "#旦那弁当",
-      "n": 6,
+      "n": 4,
       "mean": 0.14,
-      "lift": 0.09
+      "lift": 0.11
     },
     {
       "tag": "#お弁当記録",
-      "n": 8,
+      "n": 6,
       "mean": 0.1,
       "lift": 0.06
     },
     {
-      "tag": "#在宅だんな弁当",
+      "tag": "#わっぱ弁当",
       "n": 16,
-      "mean": 0.05,
-      "lift": 0.01
+      "mean": 0.04,
+      "lift": 0.0
     },
     {
-      "tag": "#わっぱ弁当",
-      "n": 18,
-      "mean": 0.05,
-      "lift": 0.0
+      "tag": "#在宅だんな弁当",
+      "n": 15,
+      "mean": 0.0,
+      "lift": -0.04
     },
     {
       "tag": "#唐揚げ弁当",
       "n": 3,
       "mean": 0.0,
-      "lift": -0.05
+      "lift": -0.04
     }
   ],
   "insights": {
