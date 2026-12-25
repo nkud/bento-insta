@@ -303,14 +303,25 @@
   },
   {
     "date": "2026-12-24",
-    "reach": 798,
-    "reach_non_follower": 797,
+    "reach": 1000,
+    "reach_non_follower": 998,
     "reach_follower": 3,
-    "views": 924,
+    "views": 1184,
     "views_follower": 3,
-    "views_non_follower": 921,
-    "profile_views": 2,
+    "views_non_follower": 1181,
+    "profile_views": 6,
     "accounts_engaged": 6,
+    "profile_links_taps": 0,
+    "followers": 6
+  },
+  {
+    "date": "2026-12-25",
+    "reach": 75,
+    "reach_non_follower": 75,
+    "views": 85,
+    "views_non_follower": 85,
+    "profile_views": 0,
+    "accounts_engaged": 2,
     "profile_links_taps": 0,
     "followers": 6
   }

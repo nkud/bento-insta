@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-25T08:28:24.298036+09:00",
-  "n_posts": 16,
+  "updated_at": "2026-12-26T08:26:32.791979+09:00",
+  "n_posts": 17,
   "learning_active": true,
   "experiments": {
     "format": {
@@ -254,9 +254,9 @@
         "likes_mean": 0.0
       },
       "アプリ": {
-        "n": 3,
-        "mean": 0.19,
-        "likes_mean": 7.3
+        "n": 4,
+        "mean": 0.25,
+        "likes_mean": 6.8
       }
     },
     "main": {
@@ -322,9 +322,9 @@
         "likes_mean": 0.0
       },
       "火": {
-        "n": 3,
-        "mean": 0.0,
-        "likes_mean": 0.0
+        "n": 4,
+        "mean": 0.11,
+        "likes_mean": 1.2
       },
       "月": {
         "n": 3,
@@ -349,9 +349,9 @@
         "likes_mean": 0.0
       },
       "深夜 22-4時": {
-        "n": 1,
-        "mean": 0.0,
-        "likes_mean": 0.0
+        "n": 2,
+        "mean": 0.21,
+        "likes_mean": 2.5
       },
       "昼 10-13時": {
         "n": 6,
@@ -371,9 +371,9 @@
         "likes_mean": 0.0
       },
       "reel": {
-        "n": 6,
-        "mean": 0.1,
-        "likes_mean": 3.7
+        "n": 7,
+        "mean": 0.14,
+        "likes_mean": 3.9
       }
     },
     "finish": {
@@ -387,33 +387,33 @@
   "hashtags": [
     {
       "tag": "#旦那弁当",
-      "n": 4,
-      "mean": 0.14,
-      "lift": 0.11
+      "n": 5,
+      "mean": 0.2,
+      "lift": 0.14
     },
     {
       "tag": "#お弁当記録",
-      "n": 6,
-      "mean": 0.1,
-      "lift": 0.06
+      "n": 7,
+      "mean": 0.14,
+      "lift": 0.08
     },
     {
       "tag": "#わっぱ弁当",
-      "n": 16,
-      "mean": 0.04,
+      "n": 17,
+      "mean": 0.06,
       "lift": 0.0
     },
     {
       "tag": "#在宅だんな弁当",
       "n": 15,
       "mean": 0.0,
-      "lift": -0.04
+      "lift": -0.06
     },
     {
       "tag": "#唐揚げ弁当",
       "n": 3,
       "mean": 0.0,
-      "lift": -0.04
+      "lift": -0.06
     }
   ],
   "insights": {
