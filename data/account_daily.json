@@ -376,10 +376,21 @@
   },
   {
     "date": "2026-12-30",
+    "reach": 79,
+    "reach_non_follower": 79,
+    "views": 95,
+    "views_non_follower": 95,
+    "profile_views": 2,
+    "accounts_engaged": 0,
+    "profile_links_taps": 0,
+    "followers": 6
+  },
+  {
+    "date": "2026-12-31",
     "reach": 43,
     "reach_non_follower": 43,
-    "views": 51,
-    "views_non_follower": 51,
+    "views": 49,
+    "views_non_follower": 49,
     "profile_views": 1,
     "accounts_engaged": 0,
     "profile_links_taps": 0,
